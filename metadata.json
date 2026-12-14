@@ -1,0 +1,6 @@
+{
+  "name": "RUVYQO",
+  "description": "RUVYQO Mobility Pvt. Ltd. — Planned ride-sharing and intercity & local carpooling across Maharashtra. Your Ride. Your Way.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
