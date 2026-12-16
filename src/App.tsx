@@ -52,19 +52,31 @@ import { AdminDashboardView } from './components/AdminDashboardView.tsx';
 import { RideDetailModal } from './components/RideDetailModal.tsx';
 import { RoutePreviewModal } from './components/RoutePreviewModal.tsx';
 import { BookingChatModal } from './components/BookingChatModal.tsx';
-import { ErrorBoundary } from './components/ErrorBoundary.tsx';
 import { OfflineIndicator } from './components/OfflineIndicator.tsx';
 import { PWAInstallButton } from './components/PWAInstallButton.tsx';
 import { RuvyqoLogoMark } from './components/RuvyqoLogo.tsx';
 
 const RECENT_SEARCHES_KEY = 'ruvyqo_recent_searches';
 
+function isValidLanguage(value: unknown): value is LanguageCode {
+  return value === 'en' || value === 'mr' || value === 'hi';
+}
+
 function loadRecentSearches(): Array<{ from: string; to: string; date: string }> {
   try {
     const raw = localStorage.getItem(RECENT_SEARCHES_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.slice(0, 5) : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === 'object')
+      .map((item) => ({
+        from: typeof item.from === 'string' ? item.from : '',
+        to: typeof item.to === 'string' ? item.to : '',
+        date: typeof item.date === 'string' ? item.date : '',
+      }))
+      .filter((item) => Boolean(item.from || item.to))
+      .slice(0, 5);
   } catch {
     return [];
   }
@@ -75,8 +87,53 @@ export default function App() {
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
 
-  const [activeTab, setActiveTab] = useState<NavTab>('home');
-  const [profileInfoTab, setProfileInfoTab] = useState<InfoSection>('how');
+  const [activeTab, setActiveTab] = useState<NavTab>(() => {
+    const p = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+    if (p === '/search') return 'search';
+    if (p === '/publish') return 'publish';
+    if (p === '/bookings') return 'bookings';
+    if (p === '/admin') return 'admin';
+    if (
+      p === '/profile' ||
+      p === '/privacy' ||
+      p === '/privacy-policy' ||
+      p === '/delete-account' ||
+      p === '/terms' ||
+      p === '/safety' ||
+      p === '/cancellation' ||
+      p === '/help' ||
+      p === '/about' ||
+      p === '/how-it-works'
+    ) {
+      return 'profile';
+    }
+    return 'home';
+  });
+  const [profileInfoTab, setProfileInfoTab] = useState<InfoSection>(() => {
+    const p = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+    if (p === '/privacy' || p === '/privacy-policy') return 'privacy';
+    if (p === '/delete-account') return 'delete-account';
+    if (p === '/terms') return 'terms';
+    if (p === '/safety') return 'safety';
+    if (p === '/cancellation') return 'cancellation';
+    if (p === '/help') return 'help';
+    if (p === '/about') return 'about';
+    return 'how';
+  });
+  const [focusLegalFirst, setFocusLegalFirst] = useState<boolean>(() => {
+    const p = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+    return [
+      '/privacy',
+      '/privacy-policy',
+      '/delete-account',
+      '/terms',
+      '/safety',
+      '/cancellation',
+      '/help',
+      '/about',
+      '/how-it-works',
+    ].includes(p);
+  });
   const [appMode, setAppMode] = useState<AppMode>('passenger');
   const [language, setLanguage] = useState<LanguageCode>('en');
 
@@ -112,7 +169,7 @@ export default function App() {
     sortBy: 'earliest',
   });
 
-  const t = TRANSLATIONS[language];
+  const t = TRANSLATIONS[language] ?? TRANSLATIONS.en;
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -121,15 +178,81 @@ export default function App() {
     }, 4500);
   };
 
+  const syncUrl = useCallback((path: string, replace = false) => {
+    try {
+      if (window.location.pathname !== path) {
+        if (replace) {
+          window.history.replaceState(null, '', path);
+        } else {
+          window.history.pushState(null, '', path);
+        }
+      }
+    } catch {
+      // Ignore History API restrictions in sandboxed environments
+    }
+  }, []);
+
+  const infoSectionToPath = (section: InfoSection): string =>
+    section === 'how' ? '/how-it-works' : `/${section}`;
+
   const navigateTab = (tab: NavTab) => {
     setActiveTab(tab);
+    setFocusLegalFirst(false);
+    syncUrl(tab === 'home' ? '/' : `/${tab}`);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const openInfoSection = (section: InfoSection) => {
     setProfileInfoTab(section);
-    navigateTab('profile');
+    setFocusLegalFirst(true);
+    setActiveTab('profile');
+    syncUrl(infoSectionToPath(section));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  useEffect(() => {
+    const onPopState = () => {
+      const p = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+      if (p === '/search') {
+        setActiveTab('search');
+        setFocusLegalFirst(false);
+      } else if (p === '/publish') {
+        setActiveTab('publish');
+        setFocusLegalFirst(false);
+      } else if (p === '/bookings') {
+        setActiveTab('bookings');
+        setFocusLegalFirst(false);
+      } else if (p === '/admin') {
+        setActiveTab('admin');
+        setFocusLegalFirst(false);
+      } else if (p === '/profile') {
+        setActiveTab('profile');
+        setFocusLegalFirst(false);
+      } else if (p === '/privacy' || p === '/privacy-policy') {
+        setActiveTab('profile');
+        setProfileInfoTab('privacy');
+        setFocusLegalFirst(true);
+      } else if (p === '/delete-account') {
+        setActiveTab('profile');
+        setProfileInfoTab('delete-account');
+        setFocusLegalFirst(true);
+      } else if (p === '/terms' || p === '/safety' || p === '/cancellation' || p === '/help' || p === '/about') {
+        setActiveTab('profile');
+        setProfileInfoTab(p.slice(1) as InfoSection);
+        setFocusLegalFirst(true);
+      } else if (p === '/how-it-works') {
+        setActiveTab('profile');
+        setProfileInfoTab('how');
+        setFocusLegalFirst(true);
+      } else {
+        setActiveTab('home');
+        setFocusLegalFirst(false);
+      }
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   const refreshPublicRides = useCallback(async () => {
     setLoadingRides(true);
@@ -192,8 +315,8 @@ export default function App() {
       try {
         const profile = await ensureUserProfile(fbUser);
         setCurrentUser(profile);
-        setLanguage(profile.preferredLanguage || 'en');
-        setAppMode(profile.activeMode || 'passenger');
+        setLanguage(isValidLanguage(profile.preferredLanguage) ? profile.preferredLanguage : 'en');
+        setAppMode(profile.activeMode === 'driver' ? 'driver' : 'passenger');
         setIsAdmin(fbUser.email === ADMIN_EMAIL && fbUser.emailVerified);
         await refreshUserWorkspace(fbUser.uid);
       } catch (err) {
@@ -340,8 +463,7 @@ export default function App() {
   );
 
   return (
-    <ErrorBoundary>
-      <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#101D35] pb-[64px] md:pb-0">
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#101D35] pb-[64px] md:pb-0">
         {/* Strict 3-Zone Top Bar Contract — Midnight Navy */}
         <header className="sticky top-0 z-30 bg-[#0A1426]/95 backdrop-blur-md border-b border-white/10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 md:h-16 flex items-center justify-between gap-8">
@@ -391,7 +513,7 @@ export default function App() {
                   onClick={() => navigateTab('profile')}
                   className="px-4 py-2 rounded-xl bg-white/10 border border-white/20 text-white text-xs sm:text-sm font-semibold hover:bg-white/15 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  {currentUser.fullName.split(' ')[0]}
+                  {(currentUser.fullName || 'Account').trim().split(' ')[0] || 'Account'}
                 </button>
               ) : (
                 <button
@@ -495,6 +617,13 @@ export default function App() {
               language={language}
               myReports={myReports}
               initialInfoTab={profileInfoTab}
+              focusLegalFirst={focusLegalFirst}
+              onSelectInfoTab={(section) => {
+                setProfileInfoTab(section);
+                if (focusLegalFirst) {
+                  syncUrl(infoSectionToPath(section), true);
+                }
+              }}
               onChangeLanguage={setLanguage}
               onSignIn={handleSignIn}
               onSignOut={handleSignOut}
@@ -561,8 +690,11 @@ export default function App() {
               <button type="button" onClick={() => openInfoSection('terms')} className="hover:text-[#2DD4BF] transition-colors">
                 Terms
               </button>
-              <button type="button" onClick={() => openInfoSection('privacy')} className="hover:text-[#2DD4BF] transition-colors">
+              <button type="button" onClick={() => openInfoSection('privacy')} className="hover:text-[#2DD4BF] transition-colors cursor-pointer">
                 Privacy
+              </button>
+              <button type="button" onClick={() => openInfoSection('delete-account')} className="hover:text-[#2DD4BF] transition-colors cursor-pointer">
+                Delete Account
               </button>
             </div>
           </div>
@@ -640,7 +772,6 @@ export default function App() {
             onRefresh={() => void refreshAll()}
           />
         )}
-      </div>
-    </ErrorBoundary>
+    </div>
   );
 }

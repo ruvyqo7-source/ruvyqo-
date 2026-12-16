@@ -1,16 +1,26 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { HelpCircle, LogOut, Shield, User } from 'lucide-react';
+import { HelpCircle, LogOut, Shield, Trash2, User } from 'lucide-react';
 import type { AppMode, LanguageCode, SafetyReport, UserProfile } from '../types/ruvyqo.ts';
 import { submitSafetyReport, updateUserPreferences } from '../services/ruvyqoService.ts';
 import { AvatarImg } from './AvatarImg.tsx';
 
-export type InfoSection = 'about' | 'how' | 'safety' | 'help' | 'terms' | 'privacy' | 'cancellation';
+export type InfoSection =
+  | 'about'
+  | 'how'
+  | 'safety'
+  | 'help'
+  | 'terms'
+  | 'privacy'
+  | 'cancellation'
+  | 'delete-account';
 
 interface ProfileAndInfoViewProps {
   currentUser: UserProfile | null;
   language: LanguageCode;
   myReports: SafetyReport[];
   initialInfoTab?: InfoSection;
+  focusLegalFirst?: boolean;
+  onSelectInfoTab?: (section: InfoSection) => void;
   onChangeLanguage: (lang: LanguageCode) => void;
   onSignIn: () => void;
   onSignOut: () => void;
@@ -23,6 +33,8 @@ export function ProfileAndInfoView({
   language,
   myReports,
   initialInfoTab = 'how',
+  focusLegalFirst = false,
+  onSelectInfoTab,
   onChangeLanguage,
   onSignIn,
   onSignOut,
@@ -41,10 +53,19 @@ export function ProfileAndInfoView({
   const [ticketDesc, setTicketDesc] = useState('');
   const [ticketBusy, setTicketBusy] = useState(false);
   const [ticketNotice, setTicketNotice] = useState('');
+  const [deleteReason, setDeleteReason] = useState('');
+  const [deleteConfirm, setDeleteConfirm] = useState(false);
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const [deleteNotice, setDeleteNotice] = useState('');
 
   useEffect(() => {
     setInfoTab(initialInfoTab);
   }, [initialInfoTab]);
+
+  const handleInfoTabClick = (section: InfoSection) => {
+    setInfoTab(section);
+    onSelectInfoTab?.(section);
+  };
 
   useEffect(() => {
     if (currentUser) {
@@ -95,10 +116,36 @@ export function ProfileAndInfoView({
     }
   };
 
+  const handleAccountDeletionRequest = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!currentUser || !deleteConfirm) return;
+    setDeleteBusy(true);
+    setDeleteNotice('');
+    try {
+      const reasonText = deleteReason.trim()
+        ? `Reason: ${deleteReason.trim()}`
+        : 'Reason: User requested permanent account deletion.';
+      await submitSafetyReport(currentUser.uid, currentUser.fullName, {
+        targetType: 'support',
+        targetId: 'account-deletion',
+        category: 'other',
+        description: `Account deletion request for ${currentUser.email || currentUser.uid}. ${reasonText}`,
+      });
+      setDeleteReason('');
+      setDeleteConfirm(false);
+      setDeleteNotice(
+        'Your account deletion request has been logged. We will process and confirm deletion within 7 business days.',
+      );
+      await onRefresh();
+    } finally {
+      setDeleteBusy(false);
+    }
+  };
+
   return (
-    <div className="space-y-8">
+    <div className="flex flex-col gap-8">
       {/* Account & Mode Switcher */}
-      <div className="bg-white border border-mist-border rounded-2xl p-6 sm:p-8">
+      <div className={`bg-white border border-mist-border rounded-2xl p-6 sm:p-8 ${focusLegalFirst ? 'order-2' : 'order-1'}`}>
         {!currentUser ? (
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-4">
@@ -106,7 +153,11 @@ export function ProfileAndInfoView({
                 <User className="w-6 h-6" />
               </div>
               <div>
-                <h1 className="font-display text-xl font-extrabold text-petrol">Your RUVYQO account</h1>
+                {focusLegalFirst ? (
+                  <h2 className="font-display text-xl font-extrabold text-petrol">Your RUVYQO account</h2>
+                ) : (
+                  <h1 className="font-display text-xl font-extrabold text-petrol">Your RUVYQO account</h1>
+                )}
                 <p className="text-sm text-petrol-muted">
                   Sign in with Google to manage passenger & driver modes, bookings, and preferences.
                 </p>
@@ -231,11 +282,11 @@ export function ProfileAndInfoView({
       </div>
 
       {/* Trust, Help & Legal Centre */}
-      <div className="bg-white border border-mist-border rounded-2xl p-6 sm:p-8 space-y-6">
+      <div className={`bg-white border border-mist-border rounded-2xl p-6 sm:p-8 space-y-6 ${focusLegalFirst ? 'order-1' : 'order-2'}`}>
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-mist-border pb-4">
           <div className="flex items-center gap-2">
             <Shield className="w-5 h-5 text-mobility" />
-            <h2 className="font-display text-lg font-extrabold text-petrol">Trust, help & legal centre</h2>
+            <h2 className="font-display text-lg font-extrabold text-petrol">Trust, help &amp; legal centre</h2>
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
             {(
@@ -247,13 +298,14 @@ export function ProfileAndInfoView({
                 ['cancellation', 'Cancellation'],
                 ['terms', 'Terms'],
                 ['privacy', 'Privacy'],
+                ['delete-account', 'Delete account'],
               ] as Array<[InfoSection, string]>
             ).map(([k, label]) => (
               <button
                 key={k}
                 type="button"
-                onClick={() => setInfoTab(k)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors whitespace-nowrap ${
+                onClick={() => handleInfoTabClick(k)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                   infoTab === k ? 'bg-petrol text-white' : 'bg-mist text-petrol-muted hover:text-petrol'
                 }`}
               >
@@ -332,13 +384,165 @@ export function ProfileAndInfoView({
         )}
 
         {infoTab === 'privacy' && (
-          <div className="space-y-2 text-sm text-petrol-muted max-w-3xl leading-relaxed">
-            <p className="font-display font-bold text-petrol">Privacy policy</p>
+          <div className="space-y-4 text-sm text-petrol-muted max-w-3xl leading-relaxed">
+            <div>
+              <h1 className="font-display text-xl font-extrabold text-petrol">RUVYQO Privacy Policy</h1>
+              <p className="text-xs text-slate-500 mt-1">
+                Effective date: December 2026 · Operator: RUVYQO Mobility Pvt. Ltd., Pune, Maharashtra, India
+              </p>
+            </div>
             <p>
-              Personal identity fields such as mobile numbers, email addresses, and driving licence numbers are
-              isolated in owner-only private user records and never exposed on public ride listings. Booking chat
-              messages are accessible solely to the booked passenger, ride driver, and authorized safety administrators.
+              RUVYQO (&ldquo;Your Ride. Your Way.&rdquo;) respects your privacy and explains clearly below how we
+              collect, use, store, and protect your data when you use our website (www.ruvyqo.com) and Android app.
             </p>
+            <div className="space-y-1">
+              <h3 className="font-display font-bold text-petrol">1. Information we collect</h3>
+              <p>
+                When you sign in with Google, we store your name, email address, and profile photo. You may optionally
+                add your mobile number and preferred language. Drivers who apply for verification submit their driving
+                licence number along with vehicle details (registration number, RC number, insurance expiry, and permit
+                type). We also store planned rides you publish, booking requests, in-booking chat messages, trip
+                ratings, and support or safety reports you submit.
+              </p>
+            </div>
+            <div className="space-y-1">
+              <h3 className="font-display font-bold text-petrol">2. How we use your information</h3>
+              <p>
+                Your data is used strictly to operate planned carpooling features: authenticating your account, matching
+                passengers with verified drivers, coordinating pickups via in-booking chat, verifying driver and vehicle
+                documents, resolving support or safety issues, and improving reliability. We do not sell your personal
+                data to third parties.
+              </p>
+            </div>
+            <div className="space-y-1">
+              <h3 className="font-display font-bold text-petrol">3. Data security &amp; third-party infrastructure</h3>
+              <p>
+                All traffic is encrypted in transit over HTTPS/TLS. Authentication and cloud data storage are powered by
+                Google Firebase. Private fields such as your email address, mobile number, and driving licence number
+                are stored in owner-only records and are never shown on public ride listings. Booking chat messages are
+                accessible only to the booked passenger, the ride driver, and authorized RUVYQO safety administrators.
+              </p>
+            </div>
+            <div className="space-y-1">
+              <h3 className="font-display font-bold text-petrol">4. Children&apos;s privacy</h3>
+              <p>
+                RUVYQO is intended for users aged 18 and older and does not knowingly collect personal data from
+                children under 18.
+              </p>
+            </div>
+            <div className="space-y-1">
+              <h3 className="font-display font-bold text-petrol">5. Data retention, deletion &amp; contact</h3>
+              <p>
+                You can request permanent deletion of your RUVYQO account and personal data at any time from our{' '}
+                <button
+                  type="button"
+                  onClick={() => handleInfoTabClick('delete-account')}
+                  className="font-semibold text-mobility underline cursor-pointer"
+                >
+                  Delete Account page
+                </button>{' '}
+                or by emailing{' '}
+                <a href="mailto:ruvyqo7@gmail.com" className="font-semibold text-mobility underline">
+                  ruvyqo7@gmail.com
+                </a>
+                . For any privacy questions, contact RUVYQO Mobility Pvt. Ltd. at{' '}
+                <a href="mailto:ruvyqo7@gmail.com" className="font-semibold text-mobility underline">
+                  ruvyqo7@gmail.com
+                </a>
+                .
+              </p>
+            </div>
+          </div>
+        )}
+
+        {infoTab === 'delete-account' && (
+          <div className="space-y-4 text-sm text-petrol-muted max-w-3xl leading-relaxed">
+            <div className="flex items-center gap-2.5">
+              <Trash2 className="w-5 h-5 text-red-600 shrink-0" />
+              <h1 className="font-display text-xl font-extrabold text-petrol">Delete Your RUVYQO Account &amp; Data</h1>
+            </div>
+            <p>
+              You may request permanent deletion of your RUVYQO account and associated personal information at any time
+              using either method below.
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="rounded-xl border border-mist-border bg-mist p-4 space-y-1.5">
+                <p className="font-display font-bold text-petrol text-sm">Option 1: In-app request</p>
+                <p className="text-xs leading-relaxed">
+                  Sign in with your Google account and submit the confirmation form below. We verify ownership
+                  automatically using your signed-in account.
+                </p>
+              </div>
+              <div className="rounded-xl border border-mist-border bg-mist p-4 space-y-1.5">
+                <p className="font-display font-bold text-petrol text-sm">Option 2: Email request</p>
+                <p className="text-xs leading-relaxed">
+                  Send an email from your registered Google address to{' '}
+                  <a href="mailto:ruvyqo7@gmail.com?subject=Delete%20My%20RUVYQO%20Account" className="font-semibold text-mobility underline">
+                    ruvyqo7@gmail.com
+                  </a>{' '}
+                  with the subject <strong>&ldquo;Delete My RUVYQO Account&rdquo;</strong>.
+                </p>
+              </div>
+            </div>
+            <div className="space-y-1 text-xs leading-relaxed">
+              <p>
+                <strong className="text-petrol">Data deleted:</strong> Your Firebase Auth login, user profile (name,
+                email, mobile number, profile photo), saved language/mode preferences, driver verification details
+                (licence number), registered vehicles, and active/upcoming unpublished drafts.
+              </p>
+              <p>
+                <strong className="text-petrol">Data retained temporarily:</strong> Anonymized booking receipts, payment
+                records, and active safety or dispute logs may be retained for up to 90 days (or as required by Indian
+                law) strictly for fraud prevention, safety, and legal compliance, after which they are purged.
+              </p>
+              <p>
+                <strong className="text-petrol">Processing time:</strong> All verified deletion requests are completed
+                within <strong>7 business days</strong>.
+              </p>
+            </div>
+
+            {currentUser ? (
+              <form onSubmit={handleAccountDeletionRequest} className="rounded-xl border border-red-200 bg-red-50/40 p-5 space-y-3">
+                <p className="text-xs font-bold text-petrol">
+                  Request deletion for {currentUser.email || currentUser.fullName}
+                </p>
+                <textarea
+                  rows={2}
+                  maxLength={350}
+                  value={deleteReason}
+                  onChange={(e) => setDeleteReason(e.target.value)}
+                  placeholder="Optional: tell us why you are leaving RUVYQO"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-mist-border bg-white text-xs text-petrol focus:outline-none focus:border-red-400"
+                />
+                <label className="flex items-start gap-2 text-xs text-petrol cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={deleteConfirm}
+                    onChange={(e) => setDeleteConfirm(e.target.checked)}
+                    className="mt-0.5 accent-red-600"
+                  />
+                  <span>I understand this will permanently delete my RUVYQO account and profile within 7 business days.</span>
+                </label>
+                {deleteNotice && <p className="text-xs font-semibold text-mobility">{deleteNotice}</p>}
+                <button
+                  type="submit"
+                  disabled={!deleteConfirm || deleteBusy}
+                  className="px-5 py-2.5 rounded-xl bg-red-600 text-white text-xs font-bold hover:bg-red-700 disabled:opacity-45 transition-colors cursor-pointer"
+                >
+                  {deleteBusy ? 'Submitting...' : 'Submit Account Deletion Request'}
+                </button>
+              </form>
+            ) : (
+              <div>
+                <button
+                  type="button"
+                  onClick={onSignIn}
+                  className="px-5 py-2.5 rounded-xl bg-petrol text-white text-xs font-bold hover:bg-petrol-dark transition-colors cursor-pointer"
+                >
+                  Sign in to request deletion
+                </button>
+              </div>
+            )}
           </div>
         )}
 
@@ -350,7 +554,11 @@ export function ProfileAndInfoView({
                 Contact RUVYQO support desk
               </div>
               <p className="text-xs text-petrol-muted">
-                Email: support@ruvyqo.in · Registered Office: Pune, Maharashtra, India
+                Email:{' '}
+                <a href="mailto:ruvyqo7@gmail.com" className="font-semibold text-mobility underline">
+                  ruvyqo7@gmail.com
+                </a>{' '}
+                · Registered Office: Pune, Maharashtra, India
               </p>
               {currentUser ? (
                 <form onSubmit={handleSupportSubmit} className="space-y-3 pt-2">

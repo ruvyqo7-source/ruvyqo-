@@ -19,9 +19,111 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      @layer base{html,body{margin:0;background:#f8fafc;color:#101d35}}
+      .rvq-boot{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#0a1426;color:#fff;text-align:center;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+      .rvq-boot-card{max-width:380px;width:100%}
+      .rvq-boot-brand{font-size:28px;font-weight:800;letter-spacing:-0.02em;margin:0}
+      .rvq-boot-tag{font-size:12px;font-weight:700;letter-spacing:.12em;color:#2dd4bf;text-transform:uppercase;margin:6px 0 0}
+      .rvq-boot-msg{font-size:13px;color:#cbd5e1;line-height:1.5;margin:18px 0 0}
+      .rvq-boot-btn{margin-top:18px;padding:10px 18px;border:0;border-radius:12px;background:#13b8a6;color:#091326;font-size:13px;font-weight:700;cursor:pointer;display:none}
+      .rvq-boot-btn:hover{background:#19cbb7}
+      .rvq-boot-err{margin-top:10px;font-size:11px;color:#94a3b8;word-break:break-word;display:none}
+    </style>
   </head>
   <body class="bg-[#F8FAFC] text-[#101D35] antialiased selection:bg-[#13B8A6]/25 selection:text-[#101D35]">
-    <div id="root"></div>
+    <div id="root">
+      <div class="rvq-boot" id="rvq-boot">
+        <div class="rvq-boot-card">
+          <p class="rvq-boot-brand">RUVYQO</p>
+          <p class="rvq-boot-tag">Your Ride. Your Way.</p>
+          <p class="rvq-boot-msg" id="rvq-boot-msg">Loading RUVYQO…</p>
+          <p class="rvq-boot-err" id="rvq-boot-err"></p>
+          <button type="button" class="rvq-boot-btn" id="rvq-boot-btn">Clear Cache &amp; Reload</button>
+        </div>
+      </div>
+    </div>
+    <script>
+      (function () {
+        window.__RUVYQO_MOUNTED__ = false;
+        var RETRY_KEY = 'ruvyqo_boot_retry';
+        var handled = false;
+        function clearAndReload() {
+          var done = function () {
+            window.location.replace(window.location.pathname + window.location.search + window.location.hash);
+          };
+          try {
+            var tasks = [];
+            if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
+              tasks.push(
+                navigator.serviceWorker.getRegistrations().then(function (regs) {
+                  return Promise.all(regs.map(function (r) { return r.unregister(); }));
+                })
+              );
+            }
+            if ('caches' in window && caches.keys) {
+              tasks.push(
+                caches.keys().then(function (keys) {
+                  return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+                })
+              );
+            }
+            Promise.all(tasks).then(done, done);
+          } catch (_) {
+            done();
+          }
+        }
+        function showFallback(reason) {
+          if (window.__RUVYQO_MOUNTED__) return;
+          var msg = document.getElementById('rvq-boot-msg');
+          var err = document.getElementById('rvq-boot-err');
+          var btn = document.getElementById('rvq-boot-btn');
+          if (msg) msg.textContent = 'Unable to load the latest version of RUVYQO. Tap below to refresh cached files.';
+          if (err && reason) {
+            err.textContent = String(reason).slice(0, 180);
+            err.style.display = 'block';
+          }
+          if (btn) {
+            btn.style.display = 'inline-block';
+            btn.onclick = function () {
+              try { sessionStorage.removeItem(RETRY_KEY); } catch (_) {}
+              clearAndReload();
+            };
+          }
+        }
+        function recover(reason) {
+          if (window.__RUVYQO_MOUNTED__ || handled) return;
+          handled = true;
+          var retried = false;
+          try { retried = sessionStorage.getItem(RETRY_KEY) === '1'; } catch (_) {}
+          if (!retried) {
+            try { sessionStorage.setItem(RETRY_KEY, '1'); } catch (_) {}
+            var msg = document.getElementById('rvq-boot-msg');
+            if (msg) msg.textContent = 'Updating RUVYQO to the latest version…';
+            clearAndReload();
+            return;
+          }
+          showFallback(reason);
+        }
+        window.addEventListener('error', function (ev) {
+          if (window.__RUVYQO_MOUNTED__) return;
+          var t = ev && ev.target;
+          if (t && (t.tagName === 'SCRIPT' || (t.tagName === 'LINK' && t.rel === 'stylesheet'))) {
+            var src = t.src || t.href || '';
+            if (src.indexOf(window.location.origin) === 0) {
+              recover('Could not load app asset: ' + src.replace(window.location.origin, ''));
+            }
+          } else if (ev && ev.message) {
+            recover(ev.message);
+          }
+        }, true);
+        window.setTimeout(function () {
+          if (!window.__RUVYQO_MOUNTED__) {
+            recover('Startup timed out. Please check your internet connection or browser extensions.');
+          }
+        }, 9000);
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

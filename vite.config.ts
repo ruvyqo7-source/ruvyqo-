@@ -12,52 +12,128 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: [
-          'icon.svg',
-          'apple-touch-icon.png',
-          'pwa-192x192.png',
-          'pwa-512x512.png',
-          'pwa-maskable-512x512.png',
-        ],
+        includeAssets: [],
         manifest: {
           id: '/',
           name: 'RUVYQO — Your Ride. Your Way.',
           short_name: 'RUVYQO',
           description:
             'Planned intercity and local carpooling across Pune, Mumbai, Nashik, Nagpur, and Maharashtra.',
+          lang: 'en-IN',
+          dir: 'ltr',
           theme_color: '#101D35',
-          background_color: '#F8FAFC',
+          background_color: '#0A1426',
           display: 'standalone',
+          display_override: ['standalone', 'minimal-ui'],
           orientation: 'portrait-primary',
           start_url: '/',
           scope: '/',
-          categories: ['travel', 'navigation'],
+          prefer_related_applications: false,
+          categories: ['travel', 'navigation', 'lifestyle'],
+          launch_handler: {
+            client_mode: ['navigate-existing', 'auto'],
+          },
           icons: [
             {
-              src: 'pwa-192x192.png',
+              src: '/pwa-192x192.png',
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: 'pwa-512x512.png',
+              src: '/pwa-512x512.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: 'pwa-maskable-512x512.png',
+              src: '/pwa-maskable-512x512.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',
             },
           ],
+          shortcuts: [
+            {
+              name: 'Find a Ride',
+              short_name: 'Search',
+              description: 'Search planned intercity and local carpool rides',
+              url: '/search',
+              icons: [{src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png'}],
+            },
+            {
+              name: 'Publish a Ride',
+              short_name: 'Publish',
+              description: 'Share empty seats on your upcoming journey',
+              url: '/publish',
+              icons: [{src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png'}],
+            },
+            {
+              name: 'My Bookings',
+              short_name: 'Bookings',
+              description: 'View upcoming bookings and trip receipts',
+              url: '/bookings',
+              icons: [{src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png'}],
+            },
+          ],
+          screenshots: [
+            {
+              src: '/store/screenshot-mobile-home.png',
+              sizes: '824x1630',
+              type: 'image/png',
+              form_factor: 'narrow',
+              label: 'RUVYQO home screen and ride search on mobile',
+            },
+            {
+              src: '/store/screenshot-mobile-search.png',
+              sizes: '824x1630',
+              type: 'image/png',
+              form_factor: 'narrow',
+              label: 'Browse planned carpool rides across Maharashtra',
+            },
+            {
+              src: '/store/screenshot-desktop-home.png',
+              sizes: '1280x720',
+              type: 'image/png',
+              form_factor: 'wide',
+              label: 'RUVYQO desktop ride search and booking experience',
+            },
+          ],
         },
         workbox: {
+          cleanupOutdatedCaches: true,
+          clientsClaim: true,
+          skipWaiting: true,
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,woff,woff2}'],
-          navigateFallbackDenylist: [/^\/__\/auth/],
+          // Keep HTML network-first via runtimeCaching so a deploy never serves stale
+          // index.html pointing at deleted hashed JS/CSS bundles (white screen).
+          globPatterns: ['**/*.{js,css,ico,png,svg,jpg,woff,woff2}'],
+          globIgnores: [
+            '**/assets/aistudio/**',
+            'assets/aistudio/**',
+            '**/store/**',
+            'store/**',
+            '**/.well-known/**',
+            '.well-known/**',
+            'index.html',
+          ],
+          navigateFallback: null,
           runtimeCaching: [
+            {
+              urlPattern: ({request, url}) =>
+                request.mode === 'navigate' &&
+                !url.pathname.startsWith('/__/') &&
+                !url.pathname.startsWith('/__cookie_check') &&
+                !url.pathname.startsWith('/.well-known/'),
+              handler: 'NetworkFirst',
+              options: {
+                cacheName: 'ruvyqo-pages-v1',
+                networkTimeoutSeconds: 4,
+                cacheableResponse: {
+                  statuses: [200],
+                },
+              },
+            },
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
               handler: 'CacheFirst',
@@ -91,6 +167,7 @@ export default defineConfig(() => {
         devOptions: {
           enabled: true,
           type: 'module',
+          navigateFallbackAllowlist: [/^\/$/],
         },
       }),
       // Copies src/assets into dist/ so root-relative URLs like
