@@ -1,1 +1,12 @@
-[]
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.ruvyqo.app",
+      "sha256_cert_fingerprints": [
+        "39:63:8D:AA:8D:6C:B2:53:5D:EC:E0:57:F0:A2:5C:17:EE:56:86:68:EC:25:B8:BD:E4:8E:C9:22:DC:05:31:F4"
+      ]
+    }
+  }
+]
