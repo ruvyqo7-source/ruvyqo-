@@ -1,12 +1,14 @@
 import { useState } from 'react';
+import { BadgeCheck } from 'lucide-react';
 
 interface AvatarImgProps {
   src?: string;
   name: string;
   sizeClass?: string;
+  verified?: boolean;
 }
 
-export function AvatarImg({ src, name, sizeClass = 'w-11 h-11' }: AvatarImgProps) {
+export function AvatarImg({ src, name, sizeClass = 'w-11 h-11', verified = false }: AvatarImgProps) {
   const [failed, setFailed] = useState(false);
   const initials = name
     .split(' ')
@@ -15,24 +17,32 @@ export function AvatarImg({ src, name, sizeClass = 'w-11 h-11' }: AvatarImgProps
     .map((p) => p[0]?.toUpperCase())
     .join('');
 
-  if (!src || failed) {
-    return (
-      <div
-        className={`${sizeClass} rounded-full bg-slate-200 text-slate-700 font-semibold text-sm flex items-center justify-center shrink-0`}
-        aria-label={name}
-      >
-        {initials || 'RV'}
-      </div>
-    );
-  }
-
   return (
-    <img
-      src={src}
-      alt={name}
-      referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
-      className={`${sizeClass} rounded-full object-cover bg-slate-100 shrink-0`}
-    />
+    <div className={`relative shrink-0 ${sizeClass}`}>
+      {!src || failed ? (
+        <div
+          className="w-full h-full rounded-full bg-mobility-soft text-petrol font-bold text-sm flex items-center justify-center ring-1 ring-mist-border"
+          aria-label={name}
+        >
+          {initials || 'RV'}
+        </div>
+      ) : (
+        <img
+          src={src}
+          alt={name}
+          referrerPolicy="no-referrer"
+          onError={() => setFailed(true)}
+          className="w-full h-full rounded-full object-cover bg-mist ring-1 ring-mist-border"
+        />
+      )}
+      {verified && (
+        <span
+          title="Verified profile"
+          className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-white flex items-center justify-center"
+        >
+          <BadgeCheck className="w-4 h-4 text-mobility fill-mobility stroke-white" />
+        </span>
+      )}
+    </div>
   );
 }

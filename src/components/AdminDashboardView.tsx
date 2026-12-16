@@ -50,7 +50,7 @@ export function AdminDashboardView({ isAdmin, onRefreshPublicRides }: AdminDashb
     return (
       <div className="bg-white border border-slate-200 rounded-2xl p-10 text-center max-w-xl mx-auto space-y-3">
         <ShieldAlert className="w-10 h-10 text-slate-400 mx-auto" />
-        <h1 className="text-xl font-bold text-slate-900">Administrator Access Required</h1>
+        <h1 className="text-xl font-bold text-[#101D35]">Administrator Access Required</h1>
         <p className="text-sm text-slate-600">
           This governance console is restricted to authorized RUVYQO administrator accounts.
         </p>
@@ -81,13 +81,13 @@ export function AdminDashboardView({ isAdmin, onRefreshPublicRides }: AdminDashb
       <div className="bg-white border border-slate-200 rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-xs text-slate-500">RUVYQO Operations Governance</p>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Admin Dashboard</h1>
+          <h1 className="text-2xl font-bold text-[#101D35] tracking-tight">Admin Dashboard</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={handleSeed}
-            className="px-4 py-2 rounded-xl bg-[#0D9488] text-white text-xs font-semibold hover:bg-[#0F766E]"
+            className="px-4 py-2 rounded-xl bg-[#13B8A6] text-[#091326] text-xs font-bold hover:bg-[#19CBB7]"
           >
             Seed Sample Maharashtra Rides
           </button>
@@ -120,7 +120,7 @@ export function AdminDashboardView({ isAdmin, onRefreshPublicRides }: AdminDashb
             type="button"
             onClick={() => setTab(k)}
             className={`px-4 py-2 text-xs font-semibold rounded-lg whitespace-nowrap transition-colors ${
-              tab === k ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              tab === k ? 'bg-white text-[#101D35] shadow-sm' : 'text-slate-600 hover:text-[#101D35]'
             }`}
           >
             {label}
@@ -142,7 +142,7 @@ export function AdminDashboardView({ isAdmin, onRefreshPublicRides }: AdminDashb
           ].map(([label, val]) => (
             <div key={String(label)} className="bg-white border border-slate-200 rounded-2xl p-5">
               <p className="text-xs text-slate-500">{label}</p>
-              <p className="text-2xl font-extrabold font-mono-tabular text-slate-900 mt-1">{val}</p>
+              <p className="text-2xl font-extrabold font-mono-tabular text-[#101D35] mt-1">{val}</p>
             </div>
           ))}
         </div>
@@ -151,7 +151,7 @@ export function AdminDashboardView({ isAdmin, onRefreshPublicRides }: AdminDashb
       {tab === 'verifications' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
-            <h2 className="text-base font-bold text-slate-900">Driver Applications</h2>
+            <h2 className="text-base font-bold text-[#101D35]">Driver Applications</h2>
             {users.filter((u) => u.driverVerificationStatus !== 'none').length === 0 ? (
               <p className="text-xs text-slate-500">No driver verification applications submitted yet.</p>
             ) : (
@@ -161,7 +161,7 @@ export function AdminDashboardView({ isAdmin, onRefreshPublicRides }: AdminDashb
                   .map((u) => (
                     <div key={u.uid} className="py-3 flex items-center justify-between gap-3">
                       <div>
-                        <p className="text-sm font-semibold text-slate-900">{u.fullName}</p>
+                        <p className="text-sm font-semibold text-[#101D35]">{u.fullName}</p>
                         <p className="text-xs text-slate-500 font-mono-tabular">
                           DL: {u.drivingLicenceNumber || 'N/A'} · Status:{' '}
                           <span className="capitalize font-sans font-semibold text-slate-800">
@@ -176,7 +176,7 @@ export function AdminDashboardView({ isAdmin, onRefreshPublicRides }: AdminDashb
                             await adminUpdateDriverVerification(u.uid, 'approved');
                             await loadSnapshot();
                           }}
-                          className="px-2.5 py-1.5 rounded-lg bg-[#0D9488] text-white text-xs font-semibold flex items-center gap-1"
+                          className="px-2.5 py-1.5 rounded-lg bg-[#13B8A6] text-[#091326] text-xs font-bold flex items-center gap-1"
                         >
                           <ShieldCheck className="w-3.5 h-3.5" />
                           Approve
@@ -199,7 +199,7 @@ export function AdminDashboardView({ isAdmin, onRefreshPublicRides }: AdminDashb
           </div>
 
           <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
-            <h2 className="text-base font-bold text-slate-900">Vehicle Verification Queue</h2>
+            <h2 className="text-base font-bold text-[#101D35]">Vehicle Verification Queue</h2>
             {vehicles.length === 0 ? (
               <p className="text-xs text-slate-500">No vehicles submitted yet.</p>
             ) : (
@@ -207,7 +207,7 @@ export function AdminDashboardView({ isAdmin, onRefreshPublicRides }: AdminDashb
                 {vehicles.map((v) => (
                   <div key={v.id} className="py-3 flex items-center justify-between gap-3">
                     <div>
-                      <p className="text-sm font-semibold text-slate-900">
+                      <p className="text-sm font-semibold text-[#101D35]">
                         {v.brand} {v.model} · <span className="font-mono-tabular">{v.regNumber}</span>
                       </p>
                       <p className="text-xs text-slate-500">
@@ -222,7 +222,7 @@ export function AdminDashboardView({ isAdmin, onRefreshPublicRides }: AdminDashb
                           await adminUpdateVehicleStatus(v.id, 'approved');
                           await loadSnapshot();
                         }}
-                        className="px-2.5 py-1.5 rounded-lg bg-[#0D9488] text-white text-xs font-semibold"
+                        className="px-2.5 py-1.5 rounded-lg bg-[#13B8A6] text-[#091326] text-xs font-bold"
                       >
                         Approve
                       </button>
@@ -262,7 +262,7 @@ export function AdminDashboardView({ isAdmin, onRefreshPublicRides }: AdminDashb
             <tbody className="divide-y divide-slate-100">
               {rides.map((r) => (
                 <tr key={r.id} className="hover:bg-slate-50/70">
-                  <td className="py-3 font-semibold text-slate-900">
+                  <td className="py-3 font-semibold text-[#101D35]">
                     {r.fromCity} → {r.toCity}
                   </td>
                   <td className="py-3 text-slate-700">{r.driverName}</td>
@@ -308,7 +308,7 @@ export function AdminDashboardView({ isAdmin, onRefreshPublicRides }: AdminDashb
             {filteredUsers.map((u) => (
               <div key={u.uid} className="py-3 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="text-sm font-semibold text-slate-900">{u.fullName}</p>
+                  <p className="text-sm font-semibold text-[#101D35]">{u.fullName}</p>
                   <p className="text-xs text-slate-500">
                     {u.email || 'No email'} · Mode: {u.activeMode} · Account:{' '}
                     <span className="font-semibold text-slate-800 capitalize">{u.accountStatus}</span>
@@ -326,7 +326,7 @@ export function AdminDashboardView({ isAdmin, onRefreshPublicRides }: AdminDashb
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 ${
                     u.accountStatus === 'active'
                       ? 'border border-red-200 text-red-700 hover:bg-red-50'
-                      : 'bg-[#0D9488] text-white'
+                      : 'bg-[#13B8A6] text-[#091326] font-bold'
                   }`}
                 >
                   {u.accountStatus === 'active' ? (
@@ -359,9 +359,9 @@ export function AdminDashboardView({ isAdmin, onRefreshPublicRides }: AdminDashb
                     <p className="text-xs text-slate-500">
                       {rep.reporterName} · {rep.targetType} ({rep.targetId}) ·{' '}
                       <span className="capitalize font-semibold text-slate-800">{rep.category}</span> ·{' '}
-                      <span className="capitalize font-semibold text-[#0D9488]">{rep.status}</span>
+                      <span className="capitalize font-semibold text-[#0D8A7C]">{rep.status}</span>
                     </p>
-                    <p className="text-sm text-slate-900">{rep.description}</p>
+                    <p className="text-sm text-[#101D35]">{rep.description}</p>
                   </div>
                   {rep.status !== 'resolved' && (
                     <button
@@ -370,7 +370,7 @@ export function AdminDashboardView({ isAdmin, onRefreshPublicRides }: AdminDashb
                         await adminResolveReport(rep.id, 'resolved', 'Reviewed and closed by RUVYQO Safety Desk.');
                         await loadSnapshot();
                       }}
-                      className="px-3.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800"
+                      className="px-3.5 py-1.5 rounded-lg bg-[#101D35] text-white text-xs font-semibold hover:bg-[#18294A]"
                     >
                       Mark Resolved
                     </button>

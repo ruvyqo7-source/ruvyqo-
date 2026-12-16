@@ -106,8 +106,8 @@ export function PublishAndDriverView({
   if (!currentUser) {
     return (
       <div className="bg-white border border-slate-200 rounded-2xl p-10 text-center space-y-4 max-w-2xl mx-auto">
-        <Car className="w-10 h-10 text-[#0D9488] mx-auto" />
-        <h1 className="text-2xl font-bold text-slate-900">Driver Mode & Ride Publishing</h1>
+        <Car className="w-10 h-10 text-[#0D8A7C] mx-auto" />
+        <h1 className="text-2xl font-bold text-[#101D35]">Driver Mode & Ride Publishing</h1>
         <p className="text-sm text-slate-600">
           Sign in to register your vehicle, submit driving licence details, publish planned rides across Maharashtra,
           and accept passenger seat requests.
@@ -115,7 +115,7 @@ export function PublishAndDriverView({
         <button
           type="button"
           onClick={onRequireAuth}
-          className="px-6 py-3 rounded-xl bg-[#0D9488] text-white text-sm font-semibold hover:bg-[#0F766E]"
+          className="px-6 py-3 rounded-xl bg-[#13B8A6] text-[#091326] text-sm font-bold hover:bg-[#19CBB7]"
         >
           Sign In to Continue
         </button>
@@ -300,13 +300,13 @@ export function PublishAndDriverView({
         <div>
           <p className="text-xs text-slate-500">
             Driver Verification:{' '}
-            <span className="font-semibold text-slate-900 capitalize">
+            <span className="font-semibold text-[#101D35] capitalize">
               {currentUser.driverVerificationStatus}
             </span>{' '}
             · Contributions Earned:{' '}
-            <span className="font-mono-tabular font-semibold text-[#0D9488]">₹{totalEarned}</span>
+            <span className="font-mono-tabular font-semibold text-[#0D8A7C]">₹{totalEarned}</span>
           </p>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight mt-0.5">Driver Workspace</h1>
+          <h1 className="text-2xl font-bold text-[#101D35] tracking-tight mt-0.5">Driver Workspace</h1>
         </div>
 
         <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl">
@@ -314,7 +314,7 @@ export function PublishAndDriverView({
             type="button"
             onClick={() => setSubTab('publish')}
             className={`px-4 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
-              subTab === 'publish' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              subTab === 'publish' ? 'bg-white text-[#101D35] shadow-sm' : 'text-slate-600 hover:text-[#101D35]'
             }`}
           >
             Publish Ride
@@ -323,7 +323,7 @@ export function PublishAndDriverView({
             type="button"
             onClick={() => setSubTab('manage')}
             className={`px-4 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
-              subTab === 'manage' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              subTab === 'manage' ? 'bg-white text-[#101D35] shadow-sm' : 'text-slate-600 hover:text-[#101D35]'
             }`}
           >
             My Rides & Requests ({driverBookings.filter((b) => b.status === 'pending').length})
@@ -332,7 +332,7 @@ export function PublishAndDriverView({
             type="button"
             onClick={() => setSubTab('vehicles')}
             className={`px-4 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
-              subTab === 'vehicles' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              subTab === 'vehicles' ? 'bg-white text-[#101D35] shadow-sm' : 'text-slate-600 hover:text-[#101D35]'
             }`}
           >
             Vehicles & DL ({vehicles.length})
@@ -355,7 +355,7 @@ export function PublishAndDriverView({
             className="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-6 space-y-5"
           >
             <div className="flex items-center justify-between gap-4">
-              <h2 className="text-lg font-bold text-slate-900">Publish a Planned Ride</h2>
+              <h2 className="text-lg font-bold text-[#101D35]">Publish a Planned Ride</h2>
               <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
                 {(['intercity', 'local'] as RideType[]).map((rt) => (
                   <button
@@ -363,7 +363,7 @@ export function PublishAndDriverView({
                     type="button"
                     onClick={() => setRideType(rt)}
                     className={`px-3 py-1 text-xs font-semibold rounded-md ${
-                      rideType === rt ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
+                      rideType === rt ? 'bg-white text-[#101D35] shadow-sm' : 'text-slate-600'
                     }`}
                   >
                     {rt === 'intercity' ? 'Intercity' : 'Local City'}
@@ -497,12 +497,12 @@ export function PublishAndDriverView({
 
             {/* Private Vehicle Booking Option */}
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-              <label className="flex items-center gap-2.5 text-sm font-medium text-slate-900 cursor-pointer">
+              <label className="flex items-center gap-2.5 text-sm font-medium text-[#101D35] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={privateBookingEnabled}
                   onChange={(e) => setPrivateBookingEnabled(e.target.checked)}
-                  className="w-4 h-4 accent-[#0D9488]"
+                  className="w-4 h-4 accent-[#13B8A6]"
                 />
                 Allow Private Full-Vehicle Booking Option
               </label>
@@ -617,7 +617,7 @@ export function PublishAndDriverView({
                 type="checkbox"
                 checked={flexiblePickup}
                 onChange={(e) => setFlexiblePickup(e.target.checked)}
-                className="w-4 h-4 accent-[#0D9488]"
+                className="w-4 h-4 accent-[#13B8A6]"
               />
               Allow flexible pickup/drop along highway corridor
             </label>
@@ -639,7 +639,7 @@ export function PublishAndDriverView({
             <button
               type="submit"
               disabled={actionBusy}
-              className="w-full min-h-[46px] px-5 py-3 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-sm font-semibold transition-colors"
+              className="w-full min-h-[46px] px-5 py-3 rounded-xl bg-[#13B8A6] hover:bg-[#19CBB7] text-[#091326] text-sm font-bold transition-colors"
             >
               {actionBusy ? 'Publishing Ride...' : 'Publish Planned Ride'}
             </button>
@@ -657,7 +657,7 @@ export function PublishAndDriverView({
               dropPoint={dropPoint}
             />
             <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-2 text-xs text-slate-600">
-              <p className="font-semibold text-sm text-slate-900">Driver Publishing Checklist</p>
+              <p className="font-semibold text-sm text-[#101D35]">Driver Publishing Checklist</p>
               <p>1. Planned rides must be published prior to departure.</p>
               <p>2. Per-seat contributions share fuel & toll costs transparently.</p>
               <p>3. Seat counts update automatically when you accept passenger requests.</p>
@@ -671,12 +671,12 @@ export function PublishAndDriverView({
         <div className="space-y-6">
           {driverRides.length === 0 ? (
             <div className="bg-white border border-slate-200 rounded-2xl p-10 text-center space-y-3">
-              <p className="text-base font-semibold text-slate-900">No rides published yet</p>
+              <p className="text-base font-semibold text-[#101D35]">No rides published yet</p>
               <p className="text-sm text-slate-600">Publish your next Maharashtra intercity or city commute to receive seat requests.</p>
               <button
                 type="button"
                 onClick={() => setSubTab('publish')}
-                className="px-4 py-2 rounded-xl bg-[#0D9488] text-white text-xs font-semibold"
+                className="px-4 py-2 rounded-xl bg-[#13B8A6] text-[#091326] text-xs font-bold"
               >
                 Publish Your First Ride
               </button>
@@ -690,14 +690,14 @@ export function PublishAndDriverView({
                     <div>
                       <p className="text-xs text-slate-500">
                         {ride.journeyDate} · {ride.departureTime} · Status:{' '}
-                        <span className="font-semibold text-slate-900 capitalize">{ride.status}</span>
+                        <span className="font-semibold text-[#101D35] capitalize">{ride.status}</span>
                       </p>
-                      <h3 className="text-lg font-bold text-slate-900 mt-0.5">
+                      <h3 className="text-lg font-bold text-[#101D35] mt-0.5">
                         {ride.fromCity} → {ride.toCity}
                       </h3>
                       <p className="text-xs text-slate-600 mt-0.5">
                         {ride.pickupPoint} to {ride.dropPoint} ·{' '}
-                        <span className="font-mono-tabular font-semibold text-[#0D9488]">
+                        <span className="font-mono-tabular font-semibold text-[#0D8A7C]">
                           {ride.availableSeats}/{ride.totalSeats} seats open
                         </span>{' '}
                         · <span className="font-mono-tabular">₹{ride.contributionPerSeat}/seat</span>
@@ -721,7 +721,7 @@ export function PublishAndDriverView({
                             type="button"
                             disabled={actionBusy}
                             onClick={() => handleRideStatus(ride, 'in_progress')}
-                            className="px-3.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800"
+                            className="px-3.5 py-1.5 rounded-lg bg-[#101D35] text-white text-xs font-semibold hover:bg-[#18294A]"
                           >
                             Start Trip
                           </button>
@@ -740,7 +740,7 @@ export function PublishAndDriverView({
                           type="button"
                           disabled={actionBusy}
                           onClick={() => handleRideStatus(ride, 'completed')}
-                          className="px-3.5 py-1.5 rounded-lg bg-[#0D9488] text-white text-xs font-semibold hover:bg-[#0F766E]"
+                          className="px-3.5 py-1.5 rounded-lg bg-[#13B8A6] text-[#091326] text-xs font-bold hover:bg-[#19CBB7]"
                         >
                           Mark Trip Completed
                         </button>
@@ -758,7 +758,7 @@ export function PublishAndDriverView({
                         {rideBookings.map((b) => (
                           <div key={b.id} className="py-3 flex flex-wrap items-center justify-between gap-3">
                             <div>
-                              <p className="text-sm font-semibold text-slate-900">
+                              <p className="text-sm font-semibold text-[#101D35]">
                                 {b.passengerName}{' '}
                                 <span className="text-xs font-normal text-slate-500">
                                   · {b.seatsBooked} {b.bookingType} seat(s) · ₹{b.contributionAmount} contribution
@@ -777,7 +777,7 @@ export function PublishAndDriverView({
                                     type="button"
                                     disabled={actionBusy}
                                     onClick={() => handleDecision(b.id, 'confirmed')}
-                                    className="px-3 py-1.5 rounded-lg bg-[#0D9488] text-white text-xs font-semibold hover:bg-[#0F766E] flex items-center gap-1"
+                                    className="px-3 py-1.5 rounded-lg bg-[#13B8A6] text-[#091326] text-xs font-bold hover:bg-[#19CBB7] flex items-center gap-1"
                                   >
                                     <CheckCircle2 className="w-3.5 h-3.5" />
                                     Accept
@@ -823,12 +823,12 @@ export function PublishAndDriverView({
             className="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-6 space-y-4"
           >
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold text-slate-900">Driver Verification</h2>
-              <ShieldCheck className="w-5 h-5 text-[#0D9488]" />
+              <h2 className="text-lg font-bold text-[#101D35]">Driver Verification</h2>
+              <ShieldCheck className="w-5 h-5 text-[#0D8A7C]" />
             </div>
             <p className="text-xs text-slate-600">
               Current Status:{' '}
-              <span className="font-semibold text-slate-900 capitalize">
+              <span className="font-semibold text-[#101D35] capitalize">
                 {currentUser.driverVerificationStatus}
               </span>
             </p>
@@ -855,7 +855,7 @@ export function PublishAndDriverView({
             <button
               type="submit"
               disabled={verifyingBusy}
-              className="w-full py-2.5 px-4 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 flex items-center justify-center gap-2"
+              className="w-full py-2.5 px-4 rounded-xl bg-[#101D35] text-white text-xs font-semibold hover:bg-[#18294A] flex items-center justify-center gap-2"
             >
               <UserCheck className="w-4 h-4" />
               {verifyingBusy ? 'Submitting...' : 'Submit Licence for Verification'}
@@ -868,7 +868,7 @@ export function PublishAndDriverView({
               onSubmit={handleRegisterVehicle}
               className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4"
             >
-              <h2 className="text-lg font-bold text-slate-900">Register a Vehicle</h2>
+              <h2 className="text-lg font-bold text-[#101D35]">Register a Vehicle</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-medium text-slate-700 mb-1">Registration Number</label>
@@ -968,7 +968,7 @@ export function PublishAndDriverView({
               <button
                 type="submit"
                 disabled={vehBusy}
-                className="px-5 py-2.5 rounded-xl bg-[#0D9488] text-white text-xs font-semibold hover:bg-[#0F766E] flex items-center gap-1.5"
+                className="px-5 py-2.5 rounded-xl bg-[#13B8A6] text-[#091326] text-xs font-bold hover:bg-[#19CBB7] flex items-center gap-1.5"
               >
                 <Plus className="w-4 h-4" />
                 {vehBusy ? 'Saving Vehicle...' : 'Add Vehicle for Admin Verification'}
@@ -977,12 +977,12 @@ export function PublishAndDriverView({
 
             {vehicles.length > 0 && (
               <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-3">
-                <h3 className="text-sm font-bold text-slate-900">Your Registered Vehicles</h3>
+                <h3 className="text-sm font-bold text-[#101D35]">Your Registered Vehicles</h3>
                 <div className="divide-y divide-slate-100">
                   {vehicles.map((v) => (
                     <div key={v.id} className="py-3 flex items-center justify-between gap-4">
                       <div>
-                        <p className="text-sm font-semibold text-slate-900">
+                        <p className="text-sm font-semibold text-[#101D35]">
                           {v.brand} {v.model} · <span className="font-mono-tabular">{v.regNumber}</span>
                         </p>
                         <p className="text-xs text-slate-500">

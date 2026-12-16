@@ -1,6 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
-import { BookOpen, Compass, Home, PlusCircle, User } from 'lucide-react';
+import {
+  Briefcase,
+  Compass,
+  Home,
+  Leaf,
+  PlusCircle,
+  Rocket,
+  ShieldCheck,
+  User,
+  Users,
+  Zap,
+} from 'lucide-react';
 import {
   ADMIN_EMAIL,
   auth,
@@ -36,7 +47,7 @@ import type {
 import { HomeAndSearchView } from './components/HomeAndSearchView.tsx';
 import { PublishAndDriverView } from './components/PublishAndDriverView.tsx';
 import { BookingsView } from './components/BookingsView.tsx';
-import { ProfileAndInfoView } from './components/ProfileAndInfoView.tsx';
+import { ProfileAndInfoView, type InfoSection } from './components/ProfileAndInfoView.tsx';
 import { AdminDashboardView } from './components/AdminDashboardView.tsx';
 import { RideDetailModal } from './components/RideDetailModal.tsx';
 import { RoutePreviewModal } from './components/RoutePreviewModal.tsx';
@@ -44,6 +55,7 @@ import { BookingChatModal } from './components/BookingChatModal.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary.tsx';
 import { OfflineIndicator } from './components/OfflineIndicator.tsx';
 import { PWAInstallButton } from './components/PWAInstallButton.tsx';
+import { RuvyqoLogoMark } from './components/RuvyqoLogo.tsx';
 
 const RECENT_SEARCHES_KEY = 'ruvyqo_recent_searches';
 
@@ -64,6 +76,7 @@ export default function App() {
   const [isAdmin, setIsAdmin] = useState(false);
 
   const [activeTab, setActiveTab] = useState<NavTab>('home');
+  const [profileInfoTab, setProfileInfoTab] = useState<InfoSection>('how');
   const [appMode, setAppMode] = useState<AppMode>('passenger');
   const [language, setLanguage] = useState<LanguageCode>('en');
 
@@ -106,6 +119,16 @@ export default function App() {
     window.setTimeout(() => {
       setToastMsg((prev) => (prev === msg ? '' : prev));
     }, 4500);
+  };
+
+  const navigateTab = (tab: NavTab) => {
+    setActiveTab(tab);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const openInfoSection = (section: InfoSection) => {
+    setProfileInfoTab(section);
+    navigateTab('profile');
   };
 
   const refreshPublicRides = useCallback(async () => {
@@ -192,7 +215,7 @@ export default function App() {
 
   const handleSignOut = async () => {
     await logOut();
-    setActiveTab('home');
+    navigateTab('home');
     showToast('Signed out of RUVYQO.');
   };
 
@@ -208,7 +231,7 @@ export default function App() {
         // Ignore storage quota errors
       }
     }
-    setActiveTab('search');
+    navigateTab('search');
   };
 
   const handleConfirmBooking = async (options: {
@@ -221,7 +244,7 @@ export default function App() {
     const created = await createBookingRequest(currentUser, selectedRide, options);
     setSelectedRide(null);
     await refreshAll();
-    setActiveTab('bookings');
+    navigateTab('bookings');
     showToast(`Booking ${created.bookingRef} submitted! Awaiting driver confirmation.`);
   };
 
@@ -234,9 +257,9 @@ export default function App() {
   const handleModeSwitch = (mode: AppMode) => {
     setAppMode(mode);
     if (mode === 'driver') {
-      setActiveTab('publish');
+      navigateTab('publish');
     } else if (activeTab === 'publish') {
-      setActiveTab('home');
+      navigateTab('home');
     }
   };
 
@@ -244,23 +267,96 @@ export default function App() {
     (b) => b.status === 'pending' || b.status === 'confirmed',
   );
 
-  return (
-    <ErrorBoundary>
-      <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A] pb-20 md:pb-0">
-        {/* Strict 3-Zone Top Bar Contract */}
-        <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
-            {/* Zone 1: Brand Wordmark only */}
+  const handleOpenLatestChat = () => {
+    if (!currentUser) {
+      void handleSignIn();
+      return;
+    }
+    const target = upcomingBookings[0] || passengerBookings[0] || driverBookings[0];
+    if (target) {
+      setChatModalState({ booking: target, tab: 'chat' });
+    } else {
+      navigateTab('bookings');
+      showToast('Book or accept a ride to start messaging your co-traveller.');
+    }
+  };
+
+  const workspaceToolbar = (
+    <div className="bg-white border-b border-slate-200/80">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-1 p-1 bg-[#F1F5F9] rounded-xl">
+          <button
+            type="button"
+            onClick={() => handleModeSwitch('passenger')}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+              appMode === 'passenger'
+                ? 'bg-[#101D35] text-white shadow-xs'
+                : 'text-slate-600 hover:text-[#101D35]'
+            }`}
+          >
+            {t.passengerMode}
+          </button>
+          <button
+            type="button"
+            onClick={() => handleModeSwitch('driver')}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+              appMode === 'driver'
+                ? 'bg-[#101D35] text-white shadow-xs'
+                : 'text-slate-600 hover:text-[#101D35]'
+            }`}
+          >
+            {t.driverMode}
+          </button>
+        </div>
+
+        <div className="flex items-center gap-3 text-xs">
+          <PWAInstallButton variant="subtle" />
+          {isAdmin && (
             <button
               type="button"
-              onClick={() => setActiveTab('home')}
-              className="text-xl font-extrabold tracking-tight text-slate-900 whitespace-nowrap shrink-0 font-display"
+              onClick={() => navigateTab('admin')}
+              className="font-semibold text-[#0D8A7C] hover:text-[#101D35] transition-colors whitespace-nowrap"
             >
-              RUVYQO
+              Admin Panel
+            </button>
+          )}
+          <div className="flex items-center gap-1 p-0.5 bg-[#F1F5F9] rounded-lg">
+            {(['en', 'mr', 'hi'] as LanguageCode[]).map((lang) => (
+              <button
+                key={lang}
+                type="button"
+                onClick={() => setLanguage(lang)}
+                className={`px-2.5 py-1 rounded-md font-semibold transition-colors whitespace-nowrap ${
+                  language === lang ? 'bg-[#101D35] text-white' : 'text-slate-600 hover:text-[#101D35]'
+                }`}
+              >
+                {lang === 'en' ? 'EN' : lang === 'mr' ? 'मराठी' : 'हिन्दी'}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <ErrorBoundary>
+      <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#101D35] pb-[64px] md:pb-0">
+        {/* Strict 3-Zone Top Bar Contract — Midnight Navy */}
+        <header className="sticky top-0 z-30 bg-[#0A1426]/95 backdrop-blur-md border-b border-white/10">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 md:h-16 flex items-center justify-between gap-8">
+            {/* Zone 1: Brand mark & wordmark (single inline element, no subtitle) */}
+            <button
+              type="button"
+              onClick={() => navigateTab('home')}
+              className="inline-flex items-center gap-2.5 text-lg md:text-xl font-extrabold tracking-tight text-white whitespace-nowrap shrink-0 font-display cursor-pointer"
+            >
+              <RuvyqoLogoMark className="w-7 h-6 md:w-8 md:h-7 shrink-0" />
+              <span>RUVYQO</span>
             </button>
 
             {/* Zone 2: 5 concise single-line text links */}
-            <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+            <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
               {(
                 [
                   ['home', t.navHome],
@@ -273,11 +369,11 @@ export default function App() {
                 <button
                   key={tabKey}
                   type="button"
-                  onClick={() => setActiveTab(tabKey)}
-                  className={`py-1 whitespace-nowrap shrink-0 transition-colors border-b-2 ${
+                  onClick={() => navigateTab(tabKey)}
+                  className={`py-1 whitespace-nowrap shrink-0 transition-colors border-b-2 cursor-pointer ${
                     activeTab === tabKey
-                      ? 'text-slate-900 border-[#0D9488] font-semibold'
-                      : 'border-transparent hover:text-slate-900'
+                      ? 'text-[#2DD4BF] border-[#13B8A6] font-semibold'
+                      : 'border-transparent hover:text-white'
                   }`}
                 >
                   {label}
@@ -292,8 +388,8 @@ export default function App() {
               ) : currentUser ? (
                 <button
                   type="button"
-                  onClick={() => setActiveTab('profile')}
-                  className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
+                  onClick={() => navigateTab('profile')}
+                  className="px-4 py-2 rounded-xl bg-white/10 border border-white/20 text-white text-xs sm:text-sm font-semibold hover:bg-white/15 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   {currentUser.fullName.split(' ')[0]}
                 </button>
@@ -301,7 +397,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={handleSignIn}
-                  className="px-4 py-2 rounded-xl bg-[#0D9488] text-white text-xs font-semibold hover:bg-[#0F766E] transition-colors whitespace-nowrap shrink-0"
+                  className="px-4 sm:px-5 py-2 rounded-xl bg-[#13B8A6] text-[#091326] text-xs sm:text-sm font-bold hover:bg-[#19CBB7] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   {t.signIn}
                 </button>
@@ -310,58 +406,8 @@ export default function App() {
           </div>
         </header>
 
-        {/* Sub-header Workspace Toolbar (Mode Toggle + Language + Quick Admin Link) */}
-        <div className="border-b border-slate-200/80 bg-white/70">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
-              <button
-                type="button"
-                onClick={() => handleModeSwitch('passenger')}
-                className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
-                  appMode === 'passenger' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                {t.passengerMode}
-              </button>
-              <button
-                type="button"
-                onClick={() => handleModeSwitch('driver')}
-                className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
-                  appMode === 'driver' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                {t.driverMode}
-              </button>
-            </div>
-
-            <div className="flex items-center gap-3 sm:gap-4 text-xs">
-              <PWAInstallButton />
-              {isAdmin && (
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('admin')}
-                  className="font-semibold text-[#0D9488] hover:underline whitespace-nowrap"
-                >
-                  Admin Panel
-                </button>
-              )}
-              <div className="flex items-center gap-1.5 text-slate-600">
-                {(['en', 'mr', 'hi'] as LanguageCode[]).map((lang) => (
-                  <button
-                    key={lang}
-                    type="button"
-                    onClick={() => setLanguage(lang)}
-                    className={`px-2 py-1 rounded-md font-medium transition-colors ${
-                      language === lang ? 'bg-slate-900 text-white' : 'hover:bg-slate-100 text-slate-600'
-                    }`}
-                  >
-                    {lang === 'en' ? 'EN' : lang === 'mr' ? 'मराठी' : 'हिन्दी'}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
+        {/* Sub-header toolbar sits directly under header on inner tabs; on Home it sits below the full-bleed Hero */}
+        {activeTab !== 'home' && workspaceToolbar}
 
         {/* Offline Connectivity Banner */}
         <OfflineIndicator />
@@ -369,12 +415,12 @@ export default function App() {
         {/* Toast Notification */}
         {toastMsg && (
           <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-4 w-full">
-            <div className="px-4 py-3 rounded-xl bg-slate-900 text-white text-sm flex items-center justify-between gap-4">
+            <div className="px-4 py-3 rounded-xl bg-[#101D35] border border-white/10 text-white text-sm flex items-center justify-between gap-4 shadow-lg">
               <span>{toastMsg}</span>
               <button
                 type="button"
                 onClick={() => setToastMsg('')}
-                className="text-xs text-slate-300 hover:text-white"
+                className="text-xs font-semibold text-[#2DD4BF] hover:text-white whitespace-nowrap"
               >
                 Dismiss
               </button>
@@ -383,26 +429,38 @@ export default function App() {
         )}
 
         {/* Main Content Viewport */}
-        <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8">
+        <main
+          className={
+            activeTab === 'home'
+              ? 'flex-1 w-full'
+              : 'flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8'
+          }
+        >
           {(activeTab === 'home' || activeTab === 'search') && (
             <HomeAndSearchView
               mode={activeTab}
               t={t}
+              language={language}
+              currentUser={currentUser}
               rides={publicRides}
               upcomingBookings={upcomingBookings}
               filters={filters}
               recentSearches={recentSearches}
               loadingRides={loadingRides}
               isAdmin={isAdmin}
+              utilityToolbar={activeTab === 'home' ? workspaceToolbar : undefined}
               onUpdateFilters={setFilters}
               onExecuteSearch={handleExecuteSearch}
               onSelectRide={setPreviewRide}
               onBookRide={setSelectedRide}
+              onRequireAuth={handleSignIn}
               onNavigatePublish={() => {
                 setAppMode('driver');
-                setActiveTab('publish');
+                navigateTab('publish');
               }}
-              onNavigateBookings={() => setActiveTab('bookings')}
+              onNavigateBookings={() => navigateTab('bookings')}
+              onOpenInfo={openInfoSection}
+              onOpenLatestChat={handleOpenLatestChat}
               onSeedSampleRides={handleSeedSampleRides}
             />
           )}
@@ -427,7 +485,7 @@ export default function App() {
               onRequireAuth={handleSignIn}
               onRefresh={refreshAll}
               onOpenBookingModal={(booking, tab) => setChatModalState({ booking, tab })}
-              onBrowseRides={() => setActiveTab('search')}
+              onBrowseRides={() => navigateTab('search')}
             />
           )}
 
@@ -436,13 +494,14 @@ export default function App() {
               currentUser={currentUser}
               language={language}
               myReports={myReports}
+              initialInfoTab={profileInfoTab}
               onChangeLanguage={setLanguage}
               onSignIn={handleSignIn}
               onSignOut={handleSignOut}
               onRefresh={refreshAll}
               onSwitchToDriverWorkspace={() => {
                 setAppMode('driver');
-                setActiveTab('publish');
+                navigateTab('publish');
               }}
             />
           )}
@@ -452,44 +511,81 @@ export default function App() {
           )}
         </main>
 
-        {/* Quiet Footer */}
-        <footer className="border-t border-slate-200 bg-white mt-12">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500">
-            <div>
-              <span className="font-bold text-slate-900 font-display">RUVYQO Mobility Pvt. Ltd.</span>
-              <span className="mx-2" aria-hidden="true">
-                ·
-              </span>
-              <span>YOUR RIDE. YOUR WAY. · Pune, Maharashtra, India</span>
+        {/* Deep Midnight Navy Brand Footer */}
+        <footer className="bg-[#0A1426] text-slate-300 border-t border-white/10 mt-14">
+          {/* Brand Pillars Strip echoing the showcase footer */}
+          <div className="border-b border-white/10">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-7 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6">
+              {[
+                [ShieldCheck, 'Trust & Safety'],
+                [Rocket, 'Modern Experience'],
+                [Zap, 'Fast Booking'],
+                [Users, 'Community Focused'],
+                [Leaf, 'Eco-Friendly Travel'],
+              ].map(([IconComp, label]) => {
+                const Icon = IconComp as typeof ShieldCheck;
+                return (
+                  <div key={String(label)} className="flex items-center gap-3">
+                    <Icon className="w-5 h-5 text-[#2DD4BF] shrink-0" />
+                    <span className="text-xs sm:text-sm font-semibold text-white">{String(label)}</span>
+                  </div>
+                );
+              })}
             </div>
-            <div className="flex flex-wrap items-center gap-5">
-              <button type="button" onClick={() => setActiveTab('profile')} className="hover:text-slate-900">
+          </div>
+
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="flex items-center gap-3.5">
+              <RuvyqoLogoMark className="w-10 h-8 shrink-0" />
+              <div>
+                <p className="font-display text-base font-extrabold tracking-tight text-white">RUVYQO</p>
+                <p className="text-[11px] font-bold tracking-wider text-[#2DD4BF] uppercase">
+                  Your Ride. Your Way.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-300">
+              <button type="button" onClick={() => openInfoSection('how')} className="hover:text-[#2DD4BF] transition-colors">
                 How It Works
               </button>
-              <button type="button" onClick={() => setActiveTab('profile')} className="hover:text-slate-900">
-                Safety Guidelines
+              <button type="button" onClick={() => openInfoSection('safety')} className="hover:text-[#2DD4BF] transition-colors">
+                Safety
               </button>
-              <button type="button" onClick={() => setActiveTab('profile')} className="hover:text-slate-900">
+              <button type="button" onClick={() => openInfoSection('about')} className="hover:text-[#2DD4BF] transition-colors">
+                About
+              </button>
+              <button type="button" onClick={() => openInfoSection('help')} className="hover:text-[#2DD4BF] transition-colors">
                 Help Centre
               </button>
-              <button type="button" onClick={() => setActiveTab('profile')} className="hover:text-slate-900">
-                Terms & Privacy
+              <button type="button" onClick={() => openInfoSection('terms')} className="hover:text-[#2DD4BF] transition-colors">
+                Terms
               </button>
+              <button type="button" onClick={() => openInfoSection('privacy')} className="hover:text-[#2DD4BF] transition-colors">
+                Privacy
+              </button>
+            </div>
+          </div>
+
+          <div className="border-t border-white/10">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3 text-[11px] text-slate-400">
+              <span>RUVYQO Mobility Pvt. Ltd. · Pune, Maharashtra, India</span>
+              <PWAInstallButton variant="dark" />
             </div>
           </div>
         </footer>
 
-        {/* Mobile Bottom Navigation (5 Tabs matching PRD §18) */}
+        {/* Mobile Bottom Navigation (60px height — keeps header + bottom nav under 15% of viewport) */}
         <nav
           aria-label="Mobile Navigation"
-          className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-white/95 backdrop-blur-md border-t border-slate-200 grid grid-cols-5 items-center"
+          className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-[60px] pb-safe bg-white/95 backdrop-blur-md border-t border-slate-200 grid grid-cols-5 items-center"
         >
           {(
             [
               ['home', t.navHome, Home],
               ['search', t.navSearch, Compass],
               ['publish', t.navPublish, PlusCircle],
-              ['bookings', t.navBookings, BookOpen],
+              ['bookings', t.navBookings, Briefcase],
               ['profile', t.navProfile, User],
             ] as Array<[NavTab, string, typeof Home]>
           ).map(([key, label, Icon]) => {
@@ -498,12 +594,15 @@ export default function App() {
               <button
                 key={key}
                 type="button"
-                onClick={() => setActiveTab(key)}
-                className={`h-full flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium ${
-                  active ? 'text-[#0D9488]' : 'text-slate-500'
+                onClick={() => navigateTab(key)}
+                className={`relative h-full flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors ${
+                  active ? 'text-[#101D35]' : 'text-slate-500'
                 }`}
               >
-                <Icon className="w-5 h-5" />
+                {active && (
+                  <span className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-full bg-[#13B8A6]" />
+                )}
+                <Icon className={`w-5 h-5 ${active ? 'stroke-[2.4] text-[#101D35]' : 'stroke-[1.9]'}`} />
                 <span className="truncate max-w-[60px]">{label}</span>
               </button>
             );

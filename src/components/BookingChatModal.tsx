@@ -44,6 +44,14 @@ export function BookingChatModal({
   const role: 'passenger' | 'driver' = currentUser.uid === booking.driverId ? 'driver' : 'passenger';
 
   useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+
+  useEffect(() => {
     const unsub = subscribeBookingMessages(booking.id, setMessages);
     return unsub;
   }, [booking.id]);
@@ -102,70 +110,74 @@ export function BookingChatModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-petrol-dark/60 backdrop-blur-sm flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
+      onClick={onClose}
     >
-      <div className="bg-white border border-slate-200 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
-          <div>
-            <p className="text-xs font-mono-tabular text-slate-500">Ref {booking.bookingRef}</p>
-            <h2 className="text-lg font-bold text-slate-900">
-              {booking.fromCity} to {booking.toCity}
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-white border border-mist-border rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl"
+      >
+        <div className="px-6 py-4 border-b border-mist-border flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-xs font-mono-tabular text-petrol-muted">Ref {booking.bookingRef}</p>
+            <h2 className="font-display text-lg font-extrabold text-petrol truncate">
+              {booking.fromCity} → {booking.toCity}
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="min-h-[40px] min-w-[40px] rounded-xl border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-50"
+            className="min-h-[40px] min-w-[40px] rounded-full border border-mist-border flex items-center justify-center text-petrol-muted hover:text-petrol hover:bg-mist transition-colors shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Navigation Tabs */}
-        <div className="px-6 pt-3 pb-2 border-b border-slate-200 flex items-center gap-2 overflow-x-auto">
+        <div className="px-6 py-2.5 border-b border-mist-border flex items-center gap-1.5 overflow-x-auto bg-mist/60">
           <button
             type="button"
             onClick={() => setActiveTab('chat')}
-            className={`px-3.5 py-2 text-xs font-semibold rounded-lg whitespace-nowrap ${
-              activeTab === 'chat' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
+            className={`px-3.5 py-1.5 text-xs font-bold rounded-full whitespace-nowrap transition-colors ${
+              activeTab === 'chat' ? 'bg-petrol text-white' : 'text-petrol-muted hover:bg-white hover:text-petrol'
             }`}
           >
-            Trip Chat
+            Trip chat
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('receipt')}
-            className={`px-3.5 py-2 text-xs font-semibold rounded-lg whitespace-nowrap flex items-center gap-1.5 ${
-              activeTab === 'receipt' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
+            className={`px-3.5 py-1.5 text-xs font-bold rounded-full whitespace-nowrap flex items-center gap-1.5 transition-colors ${
+              activeTab === 'receipt' ? 'bg-petrol text-white' : 'text-petrol-muted hover:bg-white hover:text-petrol'
             }`}
           >
             <Receipt className="w-3.5 h-3.5" />
-            Digital Receipt
+            Receipt
           </button>
           {booking.status === 'completed' && (
             <button
               type="button"
               onClick={() => setActiveTab('rate')}
-              className={`px-3.5 py-2 text-xs font-semibold rounded-lg whitespace-nowrap flex items-center gap-1.5 ${
-                activeTab === 'rate' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
+              className={`px-3.5 py-1.5 text-xs font-bold rounded-full whitespace-nowrap flex items-center gap-1.5 transition-colors ${
+                activeTab === 'rate' ? 'bg-petrol text-white' : 'text-petrol-muted hover:bg-white hover:text-petrol'
               }`}
             >
               <Star className="w-3.5 h-3.5" />
-              Rate Trip
+              Rate trip
             </button>
           )}
           <button
             type="button"
             onClick={() => setActiveTab('report')}
-            className={`px-3.5 py-2 text-xs font-semibold rounded-lg whitespace-nowrap flex items-center gap-1.5 ${
-              activeTab === 'report' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
+            className={`px-3.5 py-1.5 text-xs font-bold rounded-full whitespace-nowrap flex items-center gap-1.5 transition-colors ${
+              activeTab === 'report' ? 'bg-petrol text-white' : 'text-petrol-muted hover:bg-white hover:text-petrol'
             }`}
           >
             <ShieldAlert className="w-3.5 h-3.5" />
-            Safety / Support
+            Safety / support
           </button>
         </div>
 
@@ -174,7 +186,7 @@ export function BookingChatModal({
             <div className="flex flex-col h-[380px]">
               <div className="flex-1 overflow-y-auto space-y-3 pr-1">
                 {messages.length === 0 ? (
-                  <div className="h-full flex items-center justify-center text-center text-sm text-slate-500">
+                  <div className="h-full flex items-center justify-center text-center text-sm text-petrol-muted px-6">
                     Coordinate pickup landmark or luggage details directly with your{' '}
                     {role === 'passenger' ? 'driver' : 'passenger'}.
                   </div>
@@ -183,12 +195,12 @@ export function BookingChatModal({
                     const mine = m.senderId === currentUser.uid;
                     return (
                       <div key={m.id} className={`flex flex-col ${mine ? 'items-end' : 'items-start'}`}>
-                        <span className="text-[11px] text-slate-500 mb-1">
+                        <span className="text-[11px] text-petrol-muted mb-1">
                           {m.senderName} · {m.senderRole === 'driver' ? 'Driver' : 'Passenger'}
                         </span>
                         <div
                           className={`max-w-[80%] px-4 py-2.5 rounded-2xl text-sm ${
-                            mine ? 'bg-[#0D9488] text-white' : 'bg-slate-100 text-slate-900'
+                            mine ? 'bg-mobility text-white' : 'bg-mist text-petrol'
                           }`}
                         >
                           {m.text}
@@ -199,19 +211,19 @@ export function BookingChatModal({
                 )}
               </div>
 
-              <form onSubmit={handleSend} className="pt-4 mt-3 border-t border-slate-200 flex items-center gap-2">
+              <form onSubmit={handleSend} className="pt-4 mt-3 border-t border-mist-border flex items-center gap-2">
                 <input
                   type="text"
                   maxLength={500}
                   value={msgText}
                   onChange={(e) => setMsgText(e.target.value)}
                   placeholder="Write a message about pickup or timing..."
-                  className="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0D9488]"
+                  className="flex-1 px-4 py-2.5 rounded-full border border-mist-border text-sm text-petrol focus:outline-none focus:border-mobility"
                 />
                 <button
                   type="submit"
                   disabled={sending || !msgText.trim()}
-                  className="min-h-[42px] px-4 py-2 rounded-xl bg-[#0F172A] text-white text-sm font-medium hover:bg-slate-800 disabled:opacity-40 flex items-center gap-1.5"
+                  className="min-h-[42px] px-5 py-2 rounded-full bg-petrol text-white text-sm font-bold hover:bg-petrol-dark disabled:opacity-40 flex items-center gap-1.5 transition-colors"
                 >
                   <Send className="w-4 h-4" />
                   Send
@@ -222,59 +234,61 @@ export function BookingChatModal({
 
           {activeTab === 'receipt' && (
             <div className="space-y-5">
-              <div className="border border-slate-200 rounded-xl p-5 space-y-3 text-sm">
-                <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+              <div className="rounded-2xl bg-mist p-5 space-y-4 text-sm">
+                <div className="flex items-center justify-between border-b border-mist-border pb-3">
                   <div>
-                    <p className="text-xs text-slate-500">RUVYQO Mobility Pvt. Ltd.</p>
-                    <p className="font-bold text-slate-900 font-mono-tabular">{booking.bookingRef}</p>
+                    <p className="text-xs text-petrol-muted">RUVYQO Mobility Pvt. Ltd.</p>
+                    <p className="font-bold text-petrol font-mono-tabular">{booking.bookingRef}</p>
                   </div>
-                  <span className="text-xs font-semibold uppercase tracking-wide text-slate-700">
+                  <span className="text-xs font-bold capitalize text-petrol">
                     Payment: {booking.paymentStatus}
                   </span>
                 </div>
                 <div className="grid grid-cols-2 gap-3 text-xs">
                   <div>
-                    <p className="text-slate-500">Passenger</p>
-                    <p className="font-medium text-slate-900">{booking.passengerName}</p>
+                    <p className="text-petrol-muted">Passenger</p>
+                    <p className="font-semibold text-petrol">{booking.passengerName}</p>
                   </div>
                   <div>
-                    <p className="text-slate-500">Driver</p>
-                    <p className="font-medium text-slate-900">{booking.driverName}</p>
+                    <p className="text-petrol-muted">Driver</p>
+                    <p className="font-semibold text-petrol">{booking.driverName}</p>
                   </div>
                   <div>
-                    <p className="text-slate-500">Pickup</p>
-                    <p className="font-medium text-slate-900">{booking.pickupPoint}</p>
+                    <p className="text-petrol-muted">Pickup</p>
+                    <p className="font-semibold text-petrol">{booking.pickupPoint}</p>
                   </div>
                   <div>
-                    <p className="text-slate-500">Drop</p>
-                    <p className="font-medium text-slate-900">{booking.dropPoint}</p>
+                    <p className="text-petrol-muted">Drop</p>
+                    <p className="font-semibold text-petrol">{booking.dropPoint}</p>
                   </div>
                 </div>
-                <div className="border-t border-slate-200 pt-3 space-y-1.5 text-xs">
+                <div className="border-t border-mist-border pt-3 space-y-1.5 text-xs">
                   <div className="flex justify-between">
-                    <span className="text-slate-600">
-                      Driver Contribution ({booking.seatsBooked} {booking.bookingType} seat/s)
+                    <span className="text-petrol-muted">
+                      Driver contribution ({booking.seatsBooked} {booking.bookingType} seat/s)
                     </span>
-                    <span className="font-mono-tabular">₹{booking.contributionAmount}</span>
+                    <span className="font-semibold text-petrol tabular-nums">₹{booking.contributionAmount}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-600">Platform Fee</span>
-                    <span className="font-mono-tabular">₹{booking.platformFee}</span>
+                    <span className="text-petrol-muted">Platform fee</span>
+                    <span className="font-semibold text-petrol tabular-nums">₹{booking.platformFee}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-600">GST (18% on fee)</span>
-                    <span className="font-mono-tabular">₹{booking.gstAmount}</span>
+                    <span className="text-petrol-muted">GST (18% on fee)</span>
+                    <span className="font-semibold text-petrol tabular-nums">₹{booking.gstAmount}</span>
                   </div>
-                  <div className="flex justify-between font-bold text-sm text-slate-900 pt-2 border-t border-slate-200">
-                    <span>Total Amount ({booking.paymentMethod})</span>
-                    <span className="font-mono-tabular">₹{booking.totalAmount}</span>
+                  <div className="flex justify-between font-bold text-sm text-petrol pt-2 border-t border-mist-border">
+                    <span>
+                      Total ({booking.paymentMethod === 'PayAtRide' ? 'Pay at ride' : booking.paymentMethod})
+                    </span>
+                    <span className="font-display text-lg font-extrabold tabular-nums">₹{booking.totalAmount}</span>
                   </div>
                 </div>
               </div>
 
               {role === 'passenger' && booking.paymentStatus === 'pending' && booking.status !== 'cancelled' && (
-                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-                  <p className="text-xs font-medium text-slate-700">Settle Payment Now</p>
+                <div className="space-y-3">
+                  <p className="text-xs font-bold text-petrol">Settle payment now</p>
                   <div className="flex flex-wrap gap-2">
                     {(['UPI', 'Card', 'NetBanking'] as PaymentMethod[]).map((method) => (
                       <button
@@ -282,7 +296,7 @@ export function BookingChatModal({
                         type="button"
                         disabled={payBusy}
                         onClick={() => handlePay(method)}
-                        className="px-4 py-2 rounded-xl bg-[#0D9488] text-white text-xs font-semibold hover:bg-[#0F766E] flex items-center gap-1.5"
+                        className="px-4 py-2 rounded-full bg-mobility text-white text-xs font-bold hover:bg-mobility-hover flex items-center gap-1.5 transition-colors"
                       >
                         <CreditCard className="w-3.5 h-3.5" />
                         Pay via {method}
@@ -297,13 +311,13 @@ export function BookingChatModal({
           {activeTab === 'rate' && (
             <div className="space-y-4">
               {ratingDone && role === 'passenger' ? (
-                <p className="text-sm text-[#0D9488] font-medium">
-                  Thank you! Your verified trip review has been recorded.
+                <p className="text-sm text-mobility font-semibold">
+                  Thank you. Your verified trip review has been recorded.
                 </p>
               ) : (
                 <form onSubmit={handleReview} className="space-y-4">
                   <div>
-                    <p className="text-sm font-medium text-slate-900 mb-2">
+                    <p className="text-sm font-bold text-petrol mb-2">
                       Rate {role === 'passenger' ? booking.driverName : booking.passengerName}
                     </p>
                     <div className="flex items-center gap-2">
@@ -312,12 +326,12 @@ export function BookingChatModal({
                           key={star}
                           type="button"
                           onClick={() => setRating(star)}
-                          className="p-2 rounded-xl border border-slate-200 hover:border-amber-400"
+                          className="p-2 rounded-full border border-mist-border hover:border-amber-400 transition-colors"
                           aria-label={`Rate ${star} stars`}
                         >
                           <Star
                             className={`w-6 h-6 ${
-                              star <= rating ? 'text-amber-500 fill-amber-500' : 'text-slate-300'
+                              star <= rating ? 'text-amber-500 fill-amber-500' : 'text-mist-border'
                             }`}
                           />
                         </button>
@@ -325,8 +339,8 @@ export function BookingChatModal({
                     </div>
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1.5">
-                      Written Feedback (Optional)
+                    <label className="block text-xs font-semibold text-petrol mb-1.5">
+                      Written feedback (optional)
                     </label>
                     <textarea
                       rows={3}
@@ -334,15 +348,15 @@ export function BookingChatModal({
                       value={comment}
                       onChange={(e) => setComment(e.target.value)}
                       placeholder="Punctuality, vehicle comfort, and ride coordination..."
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0D9488]"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-mist-border text-sm text-petrol focus:outline-none focus:border-mobility"
                     />
                   </div>
                   <button
                     type="submit"
                     disabled={ratingBusy}
-                    className="px-5 py-2.5 rounded-xl bg-[#0D9488] text-white text-sm font-semibold hover:bg-[#0F766E]"
+                    className="px-6 py-2.5 rounded-full bg-mobility text-white text-sm font-bold hover:bg-mobility-hover transition-colors"
                   >
-                    {ratingBusy ? 'Submitting...' : 'Submit Verified Rating'}
+                    {ratingBusy ? 'Submitting...' : 'Submit rating'}
                   </button>
                 </form>
               )}
@@ -352,21 +366,21 @@ export function BookingChatModal({
           {activeTab === 'report' && (
             <form onSubmit={handleReport} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1.5">Report Category</label>
+                <label className="block text-xs font-semibold text-petrol mb-1.5">Report category</label>
                 <select
                   value={reportCategory}
                   onChange={(e) => setReportCategory(e.target.value as SafetyReport['category'])}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-mist-border text-sm text-petrol bg-white focus:outline-none focus:border-mobility"
                 >
-                  <option value="safety">Safety Concern</option>
-                  <option value="behaviour">Inappropriate Behaviour</option>
-                  <option value="lost_and_found">Lost & Found Item</option>
-                  <option value="payment">Payment / Contribution Dispute</option>
-                  <option value="other">Other Support</option>
+                  <option value="safety">Safety concern</option>
+                  <option value="behaviour">Inappropriate behaviour</option>
+                  <option value="lost_and_found">Lost & found item</option>
+                  <option value="payment">Payment / contribution dispute</option>
+                  <option value="other">Other support</option>
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1.5">Details</label>
+                <label className="block text-xs font-semibold text-petrol mb-1.5">Details</label>
                 <textarea
                   rows={4}
                   required
@@ -375,18 +389,18 @@ export function BookingChatModal({
                   value={reportDesc}
                   onChange={(e) => setReportDesc(e.target.value)}
                   placeholder="Describe the issue clearly for RUVYQO Support..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0D9488]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-mist-border text-sm text-petrol focus:outline-none focus:border-mobility"
                 />
               </div>
               {reportMsg && (
-                <p className="text-xs text-[#0D9488] bg-teal-50 border border-teal-200 rounded-xl p-3">{reportMsg}</p>
+                <p className="text-xs text-mobility bg-mobility-soft rounded-xl p-3 font-medium">{reportMsg}</p>
               )}
               <button
                 type="submit"
                 disabled={reportBusy || reportDesc.trim().length < 5}
-                className="px-5 py-2.5 rounded-xl bg-[#0F172A] text-white text-sm font-semibold hover:bg-slate-800 disabled:opacity-40"
+                className="px-6 py-2.5 rounded-full bg-petrol text-white text-sm font-bold hover:bg-petrol-dark disabled:opacity-40 transition-colors"
               >
-                {reportBusy ? 'Submitting...' : 'Submit Report to Support'}
+                {reportBusy ? 'Submitting...' : 'Submit report'}
               </button>
             </form>
           )}

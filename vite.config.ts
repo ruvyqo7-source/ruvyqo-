@@ -25,7 +25,7 @@ export default defineConfig(() => {
           short_name: 'RUVYQO',
           description:
             'Planned intercity and local carpooling across Pune, Mumbai, Nashik, Nagpur, and Maharashtra.',
-          theme_color: '#0D9488',
+          theme_color: '#101D35',
           background_color: '#F8FAFC',
           display: 'standalone',
           orientation: 'portrait-primary',

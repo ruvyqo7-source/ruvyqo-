@@ -14,7 +14,10 @@ export interface TranslationBundle {
   searchRides: string;
   fromPlaceholder: string;
   toPlaceholder: string;
+  dateAnyLabel: string;
   seatsLabel: string;
+  passengerSingular: string;
+  passengerPlural: string;
   popularRoutes: string;
   recentSearches: string;
   passengerMode: string;
@@ -23,39 +26,51 @@ export interface TranslationBundle {
   bookSeatsCta: string;
   noRidesTitle: string;
   noRidesDesc: string;
+  driverBannerTitle: string;
+  driverBannerDesc: string;
+  availableRidesTitle: string;
+  viewAllRides: string;
 }
 
 export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
   en: {
-    tagline: 'YOUR RIDE. YOUR WAY.',
-    heroTitle: 'Share planned journeys across Maharashtra.',
+    tagline: 'Your ride. Your way.',
+    heroTitle: 'Your pick of planned rides across Maharashtra',
     heroSubtitle:
-      'Connect with verified drivers travelling your route between Pune, Mumbai, Nashik, Nagpur, and city tech corridors. Transparent per-seat cost sharing—never surge-priced.',
+      'Travel between Pune, Mumbai, Nashik, Nagpur, and city IT hubs with verified drivers at transparent per-seat prices.',
     navHome: 'Home',
     navSearch: 'Search',
     navPublish: 'Publish',
     navBookings: 'Bookings',
     navProfile: 'Profile',
     navAdmin: 'Admin',
-    signIn: 'Sign In',
-    searchRides: 'Search Rides',
-    fromPlaceholder: 'From city or hub',
-    toPlaceholder: 'To city or hub',
-    seatsLabel: 'Seats',
-    popularRoutes: 'Popular Maharashtra Corridors',
-    recentSearches: 'Recent Searches',
-    passengerMode: 'Passenger Mode',
-    driverMode: 'Driver Mode',
-    publishRideCta: 'Publish a Ride',
-    bookSeatsCta: 'Review & Request Seats',
-    noRidesTitle: 'No matching rides on this route yet',
-    noRidesDesc: 'Try adjusting your date, clearing the city filter, or publishing your own planned journey.',
+    signIn: 'Sign in',
+    searchRides: 'Search',
+    fromPlaceholder: 'Leaving from',
+    toPlaceholder: 'Going to',
+    dateAnyLabel: 'Any date',
+    seatsLabel: 'Passengers',
+    passengerSingular: 'passenger',
+    passengerPlural: 'passengers',
+    popularRoutes: 'Where do you want to go?',
+    recentSearches: 'Recent',
+    passengerMode: 'Passenger',
+    driverMode: 'Driver',
+    publishRideCta: 'Offer a ride',
+    bookSeatsCta: 'Select seats',
+    noRidesTitle: 'No rides match this route yet',
+    noRidesDesc: 'Try a different date, clear a filter, or offer your own planned journey on this route.',
+    driverBannerTitle: 'Driving in your car soon?',
+    driverBannerDesc:
+      'Share your empty seats on intercity highways or daily office runs across Maharashtra and split fuel and toll costs effortlessly.',
+    availableRidesTitle: 'Upcoming rides across Maharashtra',
+    viewAllRides: 'See all rides',
   },
   mr: {
     tagline: 'तुमचा प्रवास. तुमच्या पद्धतीने.',
-    heroTitle: 'महाराष्ट्रातील नियोजित प्रवास एकत्र शेअर करा.',
+    heroTitle: 'महाराष्ट्रातील नियोजित प्रवास, कमी खर्चात',
     heroSubtitle:
-      'पुणे, मुंबई, नाशिक, नागपूर आणि शहरांतील आयटी मार्गांवर प्रवास करणाऱ्या पडताळलेल्या चालकांशी जोडा. प्रति सीट पारदर्शक खर्च विभागणी.',
+      'पुणे, मुंबई, नाशिक, नागपूर आणि आयटी पार्क मार्गांवर पडताळलेल्या चालकांसोबत पारदर्शक प्रति-सीट दरात प्रवास करा.',
     navHome: 'मुख्यपृष्ठ',
     navSearch: 'शोध',
     navPublish: 'प्रवास जोडा',
@@ -63,24 +78,32 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
     navProfile: 'प्रोफाइल',
     navAdmin: 'प्रशासन',
     signIn: 'साइन इन',
-    searchRides: 'प्रवास शोधा',
-    fromPlaceholder: 'प्रारंभ शहर / ठिकाण',
-    toPlaceholder: 'गंतव्य शहर / ठिकाण',
-    seatsLabel: 'सीट्स',
-    popularRoutes: 'महाराष्ट्रातील लोकप्रिय मार्ग',
-    recentSearches: 'अलीकडील शोध',
-    passengerMode: 'प्रवासी मोड',
-    driverMode: 'चालक मोड',
-    publishRideCta: 'प्रवास प्रकाशित करा',
-    bookSeatsCta: 'सीट बुक करा',
+    searchRides: 'शोधा',
+    fromPlaceholder: 'कुठून निघायचे',
+    toPlaceholder: 'कुठे जायचे',
+    dateAnyLabel: 'कोणतीही तारीख',
+    seatsLabel: 'प्रवासी',
+    passengerSingular: 'प्रवासी',
+    passengerPlural: 'प्रवासी',
+    popularRoutes: 'तुम्हाला कुठे जायचे आहे?',
+    recentSearches: 'अलीकडील',
+    passengerMode: 'प्रवासी',
+    driverMode: 'चालक',
+    publishRideCta: 'प्रवास ऑफर करा',
+    bookSeatsCta: 'सीट निवडा',
     noRidesTitle: 'या मार्गावर सध्या प्रवास उपलब्ध नाहीत',
-    noRidesDesc: 'तारीख किंवा शहर फिल्टर बदलून पहा किंवा तुमचा प्रवास प्रकाशित करा.',
+    noRidesDesc: 'तारीख किंवा फिल्टर बदलून पहा किंवा तुमचा प्रवास प्रकाशित करा.',
+    driverBannerTitle: 'लवकरच स्वतःच्या कारने निघत आहात का?',
+    driverBannerDesc:
+      'तुमच्या कारमधील रिकाम्या सीट्स शेअर करा आणि महाराष्ट्रातील हायवे प्रवासातील इंधन व टोल खर्च सहज वाटा.',
+    availableRidesTitle: 'महाराष्ट्रातील आगामी प्रवास',
+    viewAllRides: 'सर्व प्रवास पहा',
   },
   hi: {
     tagline: 'आपकी सवारी. आपका तरीका.',
-    heroTitle: 'महाराष्ट्र में नियोजित यात्राएं साझा करें।',
+    heroTitle: 'महाराष्ट्र में नियोजित यात्राएं, कम खर्च में',
     heroSubtitle:
-      'पुणे, मुंबई, नासिक, नागपुर और प्रमुख शहरी मार्गों पर जाने वाले सत्यापित चालकों से जुड़ें। प्रति सीट पारदर्शी लागत साझाकरण।',
+      'पुणे, मुंबई, नासिक, नागपुर और शहर के आईटी हब के लिए सत्यापित चालकों के साथ पारदर्शी प्रति-सीट किराए पर यात्रा करें।',
     navHome: 'होम',
     navSearch: 'खोजें',
     navPublish: 'यात्रा जोड़ें',
@@ -88,17 +111,25 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
     navProfile: 'प्रोफ़ाइल',
     navAdmin: 'एडमिन',
     signIn: 'साइन इन',
-    searchRides: 'सवारी खोजें',
-    fromPlaceholder: 'प्रस्थान शहर या स्थान',
-    toPlaceholder: 'गंतव्य शहर या स्थान',
-    seatsLabel: 'सीटें',
-    popularRoutes: 'महाराष्ट्र के प्रमुख मार्ग',
-    recentSearches: 'हाल की खोजें',
-    passengerMode: 'यात्री मोड',
-    driverMode: 'चालक मोड',
-    publishRideCta: 'यात्रा प्रकाशित करें',
-    bookSeatsCta: 'सीट बुक करें',
+    searchRides: 'खोजें',
+    fromPlaceholder: 'कहाँ से चलना है',
+    toPlaceholder: 'कहाँ जाना है',
+    dateAnyLabel: 'कोई भी तारीख',
+    seatsLabel: 'यात्री',
+    passengerSingular: 'यात्री',
+    passengerPlural: 'यात्री',
+    popularRoutes: 'आप कहाँ जाना चाहते हैं?',
+    recentSearches: 'हाल के',
+    passengerMode: 'यात्री',
+    driverMode: 'चालक',
+    publishRideCta: 'यात्रा जोड़ें',
+    bookSeatsCta: 'सीट चुनें',
     noRidesTitle: 'इस मार्ग पर अभी कोई यात्रा नहीं मिली',
     noRidesDesc: 'तारीख बदलें, फ़िल्टर साफ़ करें, या अपनी यात्रा प्रकाशित करें।',
+    driverBannerTitle: 'क्या आप जल्द अपनी कार से निकल रहे हैं?',
+    driverBannerDesc:
+      'अपनी खाली सीटें साझा करें और महाराष्ट्र में हाईवे या रोज़ाना ऑफिस यात्रा के ईंधन व टोल खर्च को आसानी से बांटें।',
+    availableRidesTitle: 'महाराष्ट्र में आगामी यात्राएं',
+    viewAllRides: 'सभी यात्राएं देखें',
   },
 };

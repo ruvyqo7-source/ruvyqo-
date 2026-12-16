@@ -1,5 +1,29 @@
 @import "tailwindcss";
 
+@theme {
+  /* Midnight Navy + Electric Teal Brand Palette */
+  --color-navy: #101d35;
+  --color-navy-deep: #091326;
+  --color-navy-hover: #18294a;
+  --color-electric: #13b8a6;
+  --color-electric-hover: #19cbb7;
+  --color-electric-bright: #2dd4bf;
+  --color-electric-deep: #0d8a7c;
+  --color-electric-soft: #dff8f4;
+
+  /* Semantic aliases keeping every view & modal unified with AA contrast */
+  --color-petrol: #101d35;
+  --color-petrol-dark: #091326;
+  --color-petrol-muted: #4b5c78;
+  --color-mobility: #0d8a7c;
+  --color-mobility-hover: #0a7064;
+  --color-mobility-soft: #dff8f4;
+  --color-mobility-bright: #2dd4bf;
+  --color-mist: #f8fafc;
+  --color-mist-border: #e2e8f0;
+  --color-mist-divider: #eef2f6;
+}
+
 @layer base {
   :root {
     --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
@@ -7,10 +31,14 @@
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
   }
 
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
     font-family: var(--font-body);
-    background-color: #F8FAFC;
-    color: #0F172A;
+    background-color: #f8fafc;
+    color: #101d35;
     overflow-x: hidden;
   }
 
@@ -22,6 +50,15 @@
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #13b8a6;
+    outline-offset: 2px;
+  }
 }
 
 .tabular-nums {
@@ -32,7 +69,24 @@
   text-wrap: balance;
 }
 
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Hide native date indicator edge clipping while keeping full clickable picker */
+.date-input-clean::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
